@@ -1,0 +1,138 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-claimsense}
+      POSTGRES_USER: ${POSTGRES_USER:-claimsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+    volumes:
+      - claimsense-postgres:/var/lib/postgresql
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - claimsense-redis:/data
+    expose: ["6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATA_DIR: /app/data
+      DATABASE_URL: ${API_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in the root .env file}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1536}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-${OPENAI_API_KEY:-}}
+      RETRIEVAL_STRATEGY: ${RETRIEVAL_STRATEGY:-pgvector}
+      AUTH_USERNAME: ${AUTH_USERNAME:-}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      AUTH_TOKEN_TTL_MINUTES: ${AUTH_TOKEN_TTL_MINUTES:-30}
+      AUTH_ROLE: ${AUTH_ROLE:-claims_handler}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MCP_URL: http://claims-mcp:8001/mcp
+      MCP_READ_TOKEN: ${MCP_READ_TOKEN:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      REDIS_URL: redis://redis:6379/0
+      MAX_STEPS: ${MAX_STEPS:-12}
+      MAX_COST_USD_PER_CLAIM: ${MAX_COST_USD_PER_CLAIM:-0.02}
+      MAX_TOKENS_PER_CLAIM: ${MAX_TOKENS_PER_CLAIM:-8000}
+      MAX_REQUEST_BODY_BYTES: ${MAX_REQUEST_BODY_BYTES:-65536}
+      LLM_MAX_COMPLETION_TOKENS: ${LLM_MAX_COMPLETION_TOKENS:-2048}
+      LLM_INPUT_USD_PER_1M: ${LLM_INPUT_USD_PER_1M:-0.15}
+      LLM_OUTPUT_USD_PER_1M: ${LLM_OUTPUT_USD_PER_1M:-0.60}
+      EXCLUSION_CONFIDENCE_THRESHOLD: ${EXCLUSION_CONFIDENCE_THRESHOLD:-0.75}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      claims-mcp:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3))['status']=='ok'"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+  worker:
+    build: .
+    command: ["python", "-m", "claimsense.worker"]
+    environment:
+      DATA_DIR: /app/data
+      DATABASE_URL: ${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in the root .env file}
+      REDIS_URL: redis://redis:6379/0
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1536}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-${OPENAI_API_KEY:-}}
+      RETRIEVAL_STRATEGY: ${RETRIEVAL_STRATEGY:-pgvector}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MCP_URL: http://claims-mcp:8001/mcp
+      MCP_READ_TOKEN: ${MCP_READ_TOKEN:-}
+      MCP_DECIDE_TOKEN: ${MCP_DECIDE_TOKEN:-}
+      MCP_ACTION_TOKEN: ${MCP_ACTION_TOKEN:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      MAX_STEPS: ${MAX_STEPS:-12}
+      MAX_COST_USD_PER_CLAIM: ${MAX_COST_USD_PER_CLAIM:-0.02}
+      MAX_TOKENS_PER_CLAIM: ${MAX_TOKENS_PER_CLAIM:-8000}
+      LLM_MAX_COMPLETION_TOKENS: ${LLM_MAX_COMPLETION_TOKENS:-2048}
+      LLM_INPUT_USD_PER_1M: ${LLM_INPUT_USD_PER_1M:-0.15}
+      LLM_OUTPUT_USD_PER_1M: ${LLM_OUTPUT_USD_PER_1M:-0.60}
+      EXCLUSION_CONFIDENCE_THRESHOLD: ${EXCLUSION_CONFIDENCE_THRESHOLD:-0.75}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      WORKER_MAX_ATTEMPTS: ${WORKER_MAX_ATTEMPTS:-3}
+      WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-60}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      claims-mcp:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+  claims-mcp:
+    build: .
+    command: ["python", "-m", "mcp_server.server"]
+    environment:
+      DATA_DIR: /app/data
+      DATABASE_URL: ${MCP_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in the root .env file}
+      MCP_READ_TOKEN: ${MCP_READ_TOKEN:-}
+      MCP_DECIDE_TOKEN: ${MCP_DECIDE_TOKEN:-}
+      MCP_ACTION_TOKEN: ${MCP_ACTION_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+    expose: ["8001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8001),3); s.close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["8080:80"]
+volumes:
+  claimsense-postgres:
+  claimsense-redis:

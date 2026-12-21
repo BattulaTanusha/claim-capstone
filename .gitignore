@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+node_modules/
+web/node_modules/
+web/dist/
+web/coverage/
+# Generated ClaimSense data may contain synthetic personal data and evaluation labels.
+data/customers.json
+data/policies.json
+data/claims.json
+data/claim_history.json
+data/ground_truth.jsonl
+data/outbox/
+data/agent_checkpoints.sqlite3*
+data/*.sqlite*
+eval/reports/*.json

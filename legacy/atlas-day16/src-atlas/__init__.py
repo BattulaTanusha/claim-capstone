@@ -1,0 +1,1 @@
+"""Atlas Copilot application package."""

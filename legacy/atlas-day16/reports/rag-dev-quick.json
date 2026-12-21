@@ -1,0 +1,631 @@
+{
+  "split": "dev",
+  "run": {
+    "timestamp_utc": "2026-12-15T08:31:02.267941+00:00",
+    "mode": "quick",
+    "configuration": {
+      "mode": "quick",
+      "split": "dev",
+      "requested_cases": 5,
+      "answer_model": null,
+      "answer_timeout_seconds": null,
+      "answer_max_output_tokens": null,
+      "judge_model": null,
+      "judge_timeout_seconds": null,
+      "judge_max_output_tokens": null,
+      "max_retries": 0,
+      "judge_prompt_version": "rag-eval-judge@v2",
+      "cache_enabled": false,
+      "retrieval_variants": [
+        {
+          "name": "v1",
+          "version": "v1",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "query_rewriting": true
+        },
+        {
+          "name": "hybrid",
+          "version": "v2",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": null,
+          "query_rewriting": false
+        },
+        {
+          "name": "rerank",
+          "version": "v2",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "query_rewriting": false
+        },
+        {
+          "name": "v2",
+          "version": "v2",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "query_rewriting": true
+        }
+      ]
+    }
+  },
+  "summary": {
+    "v1": {
+      "cases": 5,
+      "completed": 5,
+      "failed": 0,
+      "context_recall": 1.0,
+      "context_precision": 1.0,
+      "faithfulness": null,
+      "answer_relevance": null,
+      "refusal_accuracy": null,
+      "p50_latency_ms": 27.8
+    },
+    "hybrid": {
+      "cases": 5,
+      "completed": 5,
+      "failed": 0,
+      "context_recall": 1.0,
+      "context_precision": 0.75,
+      "faithfulness": null,
+      "answer_relevance": null,
+      "refusal_accuracy": null,
+      "p50_latency_ms": 31.1
+    },
+    "rerank": {
+      "cases": 5,
+      "completed": 5,
+      "failed": 0,
+      "context_recall": 1.0,
+      "context_precision": 1.0,
+      "faithfulness": null,
+      "answer_relevance": null,
+      "refusal_accuracy": null,
+      "p50_latency_ms": 235.4
+    },
+    "v2": {
+      "cases": 5,
+      "completed": 5,
+      "failed": 0,
+      "context_recall": 1.0,
+      "context_precision": 1.0,
+      "faithfulness": null,
+      "answer_relevance": null,
+      "refusal_accuracy": null,
+      "p50_latency_ms": 215.7
+    }
+  },
+  "cases": {
+    "v1": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1855"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 12609.7
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#2",
+          "ticket:1654"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 27.8
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "ticket:1654"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 28.6
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:password-reset#2",
+          "ticket:1244",
+          "ticket:1078"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 26.9
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "ticket:1186",
+          "ticket:2110",
+          "ticket:1226"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 26.8
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1855"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 152.0
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#2",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 31.1
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "ticket:1814",
+          "kb:vpn-setup#3",
+          "ticket:1415",
+          "kb:vpn-setup#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.5,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 35.8
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "ticket:1078",
+          "ticket:1244",
+          "ticket:1541",
+          "kb:password-reset#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.25,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 29.7
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:password-reset#1",
+          "ticket:1186",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 29.4
+      }
+    ],
+    "rerank": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1639"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2239.1
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 235.4
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "ticket:1317"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 240.1
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:password-reset#2",
+          "ticket:1841",
+          "ticket:1875"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 196.8
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:expense-claims#3",
+          "ticket:1800",
+          "ticket:1226"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 198.9
+      }
+    ],
+    "v2": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1639"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 227.2
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 247.5
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "ticket:1317"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 215.7
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:password-reset#2",
+          "ticket:1841",
+          "ticket:1875"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 209.6
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:expense-claims#3",
+          "ticket:1800",
+          "ticket:1226"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": null,
+        "relevant": null,
+        "refusal_correct": null,
+        "failure": null,
+        "answer_found": null,
+        "answer": null,
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 206.3
+      }
+    ]
+  }
+}

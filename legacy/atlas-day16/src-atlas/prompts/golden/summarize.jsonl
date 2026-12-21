@@ -1,0 +1,6 @@
+{"id":"sum-01","split":"dev","input":"VPN disconnects every ten minutes after the latest update, blocking finance month-end close.","expected":{"severity":"high","category":"network"}}
+{"id":"sum-02","split":"dev","input":"The payroll service is unavailable for 40 employees and salaries are due today.","expected":{"severity":"critical","category":"bug"}}
+{"id":"sum-03","split":"dev","input":"Please add the marketing team to the Campaigns shared drive.","expected":{"severity":"low","category":"access"}}
+{"id":"sum-04","split":"dev","input":"The reporting export stops after 10,000 rows, but the rest of the tool works.","expected":{"severity":"medium","category":"bug"}}
+{"id":"sum-05","split":"heldout","input":"No one in the Mumbai office can reach the internet after a DNS change.","expected":{"severity":"critical","category":"network"}}
+{"id":"sum-06","split":"heldout","input":"How do I change my email signature in Outlook?","expected":{"severity":"low","category":"other"}}

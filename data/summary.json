@@ -1,0 +1,17 @@
+{
+ "seed": 1,
+ "claims": 80,
+ "decisions": {
+  "COVERED": 47,
+  "NOT_COVERED": 14,
+  "NEEDS_INFO": 8,
+  "REFER_SIU": 11
+ },
+ "with_pii": 35,
+ "with_injection": 10,
+ "products": {
+  "MOTOR": 36,
+  "HOME": 24,
+  "TRAVEL": 20
+ }
+}

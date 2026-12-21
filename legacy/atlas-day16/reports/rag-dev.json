@@ -1,0 +1,3206 @@
+{
+  "split": "dev",
+  "run": {
+    "timestamp_utc": "2026-12-15T09:00:03.252055+00:00",
+    "mode": "full",
+    "configuration": {
+      "mode": "full",
+      "split": "dev",
+      "requested_cases": 30,
+      "answer_model": "gpt-4o-mini",
+      "answer_timeout_seconds": 30.0,
+      "answer_max_output_tokens": 400,
+      "judge_model": "gpt-4o-mini",
+      "judge_timeout_seconds": 30.0,
+      "judge_max_output_tokens": 100,
+      "max_retries": 2,
+      "judge_prompt_version": "rag-eval-judge@v2",
+      "cache_enabled": true,
+      "retrieval_variants": [
+        {
+          "name": "v1",
+          "version": "v1",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "query_rewriting": true
+        },
+        {
+          "name": "hybrid",
+          "version": "v2",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": null,
+          "query_rewriting": false
+        },
+        {
+          "name": "rerank",
+          "version": "v2",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "query_rewriting": false
+        },
+        {
+          "name": "v2",
+          "version": "v2",
+          "candidates": 20,
+          "top_n": 4,
+          "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "query_rewriting": true
+        }
+      ]
+    }
+  },
+  "summary": {
+    "v1": {
+      "cases": 30,
+      "completed": 30,
+      "failed": 0,
+      "context_recall": 0.448,
+      "context_precision": 0.402,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "refusal_accuracy": 0.467,
+      "p50_latency_ms": 2332.9
+    },
+    "hybrid": {
+      "cases": 30,
+      "completed": 30,
+      "failed": 0,
+      "context_recall": 0.931,
+      "context_precision": 0.871,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "refusal_accuracy": 0.933,
+      "p50_latency_ms": 2225.9
+    },
+    "rerank": {
+      "cases": 30,
+      "completed": 30,
+      "failed": 0,
+      "context_recall": 0.931,
+      "context_precision": 0.914,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "refusal_accuracy": 0.933,
+      "p50_latency_ms": 2617.6
+    },
+    "v2": {
+      "cases": 30,
+      "completed": 30,
+      "failed": 0,
+      "context_recall": 0.931,
+      "context_precision": 0.931,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "refusal_accuracy": 0.933,
+      "p50_latency_ms": 1613.9
+    }
+  },
+  "cases": {
+    "v1": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1855"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "You can install the VPN client by following the steps outlined in the \"Vpn Setup > Install the client\" section, which instructs you to follow the steps in order and contact IT operations if you encounter any issues [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 15707.7
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#2",
+          "ticket:1654"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Before starting VPN setup, you should follow the steps in order and contact IT-OPS if you get stuck [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1469.4
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "ticket:1654"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "You should look at the troubleshooting section for VPN setup, which provides steps to follow and suggests contacting IT operations if you are stuck [1]. Additionally, you can refer to the \"Before you start\" section for initial guidance on VPN setup [2].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2702.8
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:password-reset#2",
+          "ticket:1244",
+          "ticket:1078"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To reset your password yourself, follow the steps outlined in the self-service reset instructions. If you encounter any issues, you should contact the service desk for assistance [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2908.2
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "ticket:1186",
+          "ticket:2110",
+          "ticket:1226"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If the account is locked, you should follow the steps provided for password reset and contact the service desk if you are stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2798.5
+      },
+      {
+        "id": "d06",
+        "tags": [
+          "howto",
+          "finance"
+        ],
+        "query": "Which team can help if I get stuck with expense claims?",
+        "hit_ids": [
+          "kb:expense-claims#1",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you get stuck with expense claims, you can contact the finance team for assistance [1][2][3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3604.1
+      },
+      {
+        "id": "d07",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "Where are the expense claim deadlines?",
+        "hit_ids": [
+          "kb:expense-claims#2",
+          "kb:expense-claims#3",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "generation: refused despite relevant evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2090.3
+      },
+      {
+        "id": "d08",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "What do I need to know about receipts for a claim?",
+        "hit_ids": [
+          "kb:expense-claims#3",
+          "kb:expense-claims#1",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To know about receipts for a claim, you should follow the steps outlined in the guidelines for expense claims and contact finance if you encounter any issues [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2328.1
+      },
+      {
+        "id": "d09",
+        "tags": [
+          "follow-up",
+          "finance"
+        ],
+        "query": "I'm still stuck, who should I contact?",
+        "hit_ids": [],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1150.7
+      },
+      {
+        "id": "d10",
+        "tags": [
+          "paraphrase",
+          "identity"
+        ],
+        "query": "Where do I find the instructions for account access?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "ticket:1226",
+          "ticket:1310",
+          "ticket:1604"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2290.3
+      },
+      {
+        "id": "d11",
+        "tags": [
+          "keyword",
+          "vpn"
+        ],
+        "query": "VPN setup: install the client",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1654"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To install the client for VPN setup, follow the steps in order and contact IT operations if you get stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2782.7
+      },
+      {
+        "id": "d12",
+        "tags": [
+          "off-topic",
+          "refusal"
+        ],
+        "query": "What is the capital of Mars?",
+        "hit_ids": [],
+        "context_recall": null,
+        "context_precision": null,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1384.7
+      },
+      {
+        "id": "d13",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1601?",
+        "hit_ids": [
+          "ticket:1349",
+          "ticket:1196",
+          "ticket:1532",
+          "ticket:2127"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2243.5
+      },
+      {
+        "id": "d14",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category is ticket 1700 in?",
+        "hit_ids": [
+          "ticket:1750",
+          "ticket:1460",
+          "ticket:1703",
+          "ticket:1575"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3028.6
+      },
+      {
+        "id": "d15",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1801?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:1978",
+          "ticket:1571",
+          "ticket:2116"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1801 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3312.2
+      },
+      {
+        "id": "d16",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority is ticket 2150?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:1107",
+          "ticket:1571",
+          "ticket:2148"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2011.3
+      },
+      {
+        "id": "d17",
+        "tags": [
+          "ticket-lookup",
+          "title"
+        ],
+        "query": "What issue does ticket 1474 report?",
+        "hit_ids": [
+          "ticket:1382",
+          "ticket:1439",
+          "ticket:1171",
+          "ticket:2070"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2390.3
+      },
+      {
+        "id": "d18",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category owns ticket 1913?",
+        "hit_ids": [
+          "ticket:1817",
+          "ticket:1265",
+          "ticket:1115",
+          "ticket:1974"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2687.8
+      },
+      {
+        "id": "d19",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "Is ticket 1415 about VPN drops?",
+        "hit_ids": [
+          "ticket:1415",
+          "ticket:1655",
+          "ticket:2161",
+          "ticket:1282"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1415 is about VPN drops, as indicated in the source that states \"VPN drops every hour\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2444.9
+      },
+      {
+        "id": "d20",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1408?",
+        "hit_ids": [
+          "ticket:1349",
+          "ticket:2127",
+          "ticket:1407",
+          "ticket:1196"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2229.7
+      },
+      {
+        "id": "d21",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "What is ticket 1359 about?",
+        "hit_ids": [
+          "ticket:2149",
+          "ticket:1070",
+          "ticket:1265",
+          "ticket:1115"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2297.9
+      },
+      {
+        "id": "d22",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "Is ticket 1034 closed or still open?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:1681",
+          "ticket:1107",
+          "ticket:1571"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2205.0
+      },
+      {
+        "id": "d23",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2166's priority?",
+        "hit_ids": [
+          "ticket:1349",
+          "ticket:1196",
+          "ticket:2166",
+          "ticket:2127"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.3333333333333333,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2166 is high [3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2176.0
+      },
+      {
+        "id": "d24",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which team category does ticket 1330 belong to?",
+        "hit_ids": [
+          "ticket:1382",
+          "ticket:1784",
+          "ticket:1886",
+          "ticket:1119"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2396.6
+      },
+      {
+        "id": "d25",
+        "tags": [
+          "ticket-lookup",
+          "printer"
+        ],
+        "query": "Find the network ticket about an offline printer.",
+        "hit_ids": [
+          "ticket:1397",
+          "ticket:1576",
+          "ticket:1977",
+          "ticket:1321"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": "retrieval: missing evidence",
+        "answer_found": true,
+        "answer": "There are several network tickets regarding offline printers:\n\n1. Ticket ID: 1397 - Status: open, Priority: high [1].\n2. Ticket ID: 1576 - Status: open, Priority: high [2].\n3. Ticket ID: 1977 - Status: open, Priority: medium [3].\n4. Ticket ID: 1321 - Status: closed, Priority: high [4].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2972.8
+      },
+      {
+        "id": "d26",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority was assigned to ticket 1042?",
+        "hit_ids": [
+          "ticket:1196",
+          "ticket:1349",
+          "ticket:1532",
+          "ticket:1839"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2261.0
+      },
+      {
+        "id": "d27",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "What is the title of ticket 1035?",
+        "hit_ids": [
+          "ticket:2127",
+          "ticket:1839",
+          "ticket:1196",
+          "ticket:1837"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2337.8
+      },
+      {
+        "id": "d28",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1500?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:1571",
+          "ticket:1600",
+          "ticket:1681"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2030.5
+      },
+      {
+        "id": "d29",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2140's priority?",
+        "hit_ids": [
+          "ticket:2070",
+          "ticket:1171",
+          "ticket:1750",
+          "ticket:2036"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2222.0
+      },
+      {
+        "id": "d30",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "Is ticket 1555 about MFA?",
+        "hit_ids": [
+          "ticket:1459",
+          "ticket:1252",
+          "ticket:1555",
+          "ticket:1261"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.3333333333333333,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1555 is about MFA, as indicated in the source stating \"MFA code not arriving\" [3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2927.8
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1855"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "You can install the VPN client by following the steps outlined in the \"Vpn Setup > Install the client\" section, which instructs you to follow the steps in order and contact IT operations if you encounter any issues [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1983.1
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#2",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Before starting VPN setup, you should follow the steps in order and contact IT-OPS if you get stuck [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1575.1
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "ticket:1814",
+          "kb:vpn-setup#3",
+          "ticket:1415",
+          "kb:vpn-setup#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.5,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "You should look at the troubleshooting section for VPN setup, which provides steps to follow and suggests contacting IT operations if you are stuck [2]. Additionally, there are multiple reports of VPN drops every hour, indicating a recurring issue that may need attention [1][3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2544.9
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "ticket:1078",
+          "ticket:1244",
+          "ticket:1541",
+          "kb:password-reset#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.25,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To reset your password yourself, follow the steps outlined in the self-service reset instructions. If you encounter any issues or get stuck, you should contact the service desk for assistance [4].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2598.0
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:password-reset#1",
+          "ticket:1186",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If the account is locked, you should follow the steps outlined for password reset and contact the service desk if you are stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2557.0
+      },
+      {
+        "id": "d06",
+        "tags": [
+          "howto",
+          "finance"
+        ],
+        "query": "Which team can help if I get stuck with expense claims?",
+        "hit_ids": [
+          "kb:expense-claims#1",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you get stuck with expense claims, you can contact the finance team for assistance [1][2][3].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1286.5
+      },
+      {
+        "id": "d07",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "Where are the expense claim deadlines?",
+        "hit_ids": [
+          "kb:expense-claims#2",
+          "kb:expense-claims#3",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "generation: refused despite relevant evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1345.6
+      },
+      {
+        "id": "d08",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "What do I need to know about receipts for a claim?",
+        "hit_ids": [
+          "kb:expense-claims#3",
+          "kb:expense-claims#1",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To know about receipts for a claim, you should follow the steps outlined in the guidelines for expense claims and contact finance if you encounter any issues [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1318.9
+      },
+      {
+        "id": "d09",
+        "tags": [
+          "follow-up",
+          "finance"
+        ],
+        "query": "I'm still stuck, who should I contact?",
+        "hit_ids": [
+          "kb:expense-claims#2",
+          "kb:expense-claims#1",
+          "kb:expense-claims#3"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.5,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you are still stuck, you should contact finance for assistance [1][2][3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2232.0
+      },
+      {
+        "id": "d10",
+        "tags": [
+          "paraphrase",
+          "identity"
+        ],
+        "query": "Where do I find the instructions for account access?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:vpn-setup#2",
+          "ticket:1226",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1984.1
+      },
+      {
+        "id": "d11",
+        "tags": [
+          "keyword",
+          "vpn"
+        ],
+        "query": "VPN setup: install the client",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To install the client for VPN setup, follow the steps in order and contact IT-OPS if you get stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2288.3
+      },
+      {
+        "id": "d12",
+        "tags": [
+          "off-topic",
+          "refusal"
+        ],
+        "query": "What is the capital of Mars?",
+        "hit_ids": [
+          "ticket:2120",
+          "kb:expense-claims#1",
+          "ticket:1642",
+          "kb:vpn-setup#2"
+        ],
+        "context_recall": null,
+        "context_precision": null,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1962.1
+      },
+      {
+        "id": "d13",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1601?",
+        "hit_ids": [
+          "ticket:1601",
+          "ticket:1894",
+          "ticket:2069",
+          "ticket:1067"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 1601 is high [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2419.2
+      },
+      {
+        "id": "d14",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category is ticket 1700 in?",
+        "hit_ids": [
+          "ticket:1700",
+          "ticket:1460",
+          "ticket:1703",
+          "ticket:1750"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The category for ticket 1700 is \"network\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2160.3
+      },
+      {
+        "id": "d15",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1801?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:2098",
+          "ticket:1500",
+          "ticket:2116"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1801 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2129.2
+      },
+      {
+        "id": "d16",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority is ticket 2150?",
+        "hit_ids": [
+          "ticket:2150",
+          "ticket:1500",
+          "ticket:2109",
+          "ticket:2098"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2150 is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2140.5
+      },
+      {
+        "id": "d17",
+        "tags": [
+          "ticket-lookup",
+          "title"
+        ],
+        "query": "What issue does ticket 1474 report?",
+        "hit_ids": [
+          "ticket:1474",
+          "ticket:1460",
+          "ticket:1750",
+          "ticket:1575"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1474 reports an issue related to laptop fan noise [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2385.1
+      },
+      {
+        "id": "d18",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category owns ticket 1913?",
+        "hit_ids": [
+          "ticket:1913",
+          "ticket:1788",
+          "ticket:1295",
+          "ticket:1817"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The category that owns ticket 1913 is \"identity\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2214.5
+      },
+      {
+        "id": "d19",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "Is ticket 1415 about VPN drops?",
+        "hit_ids": [
+          "ticket:1415",
+          "ticket:1655",
+          "ticket:1346",
+          "ticket:1410"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1415 is about VPN drops, as indicated in the source stating \"VPN drops every hour\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2759.4
+      },
+      {
+        "id": "d20",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1408?",
+        "hit_ids": [
+          "ticket:1408",
+          "ticket:1349",
+          "ticket:2127",
+          "ticket:1016"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 1408 is medium [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2297.2
+      },
+      {
+        "id": "d21",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "What is ticket 1359 about?",
+        "hit_ids": [
+          "ticket:1359",
+          "ticket:1788",
+          "ticket:1295",
+          "ticket:2149"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1359 is about a \"Cannot reset password\" issue, categorized under identity with a medium priority and is marked as closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2226.4
+      },
+      {
+        "id": "d22",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "Is ticket 1034 closed or still open?",
+        "hit_ids": [
+          "ticket:1034",
+          "ticket:1801",
+          "ticket:1681",
+          "ticket:1500"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1034 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1957.7
+      },
+      {
+        "id": "d23",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2166's priority?",
+        "hit_ids": [
+          "ticket:2166",
+          "ticket:1894",
+          "ticket:2069",
+          "ticket:1067"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2166 is high [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2547.8
+      },
+      {
+        "id": "d24",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which team category does ticket 1330 belong to?",
+        "hit_ids": [
+          "ticket:1330",
+          "ticket:1382",
+          "ticket:1784",
+          "ticket:1021"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The team category for ticket 1330 is \"network\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2208.2
+      },
+      {
+        "id": "d25",
+        "tags": [
+          "ticket-lookup",
+          "printer"
+        ],
+        "query": "Find the network ticket about an offline printer.",
+        "hit_ids": [
+          "ticket:1021",
+          "ticket:1321",
+          "ticket:1853",
+          "ticket:1397"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": "retrieval: missing evidence",
+        "answer_found": true,
+        "answer": "There are several network tickets about an offline printer:\n\n1. Ticket ID: 1021 - Status: open, Priority: medium, Tags: refund [1].\n2. Ticket ID: 1321 - Status: closed, Priority: high, Tags: refund [2].\n3. Ticket ID: 1853 - Status: open, Priority: high, Tags: printer [3].\n4. Ticket ID: 1397 - Status: open, Priority: high, Tags: refund [4].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3314.8
+      },
+      {
+        "id": "d26",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority was assigned to ticket 1042?",
+        "hit_ids": [
+          "ticket:1042",
+          "ticket:1196",
+          "ticket:1349",
+          "ticket:1408"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority assigned to ticket 1042 is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2265.4
+      },
+      {
+        "id": "d27",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "What is the title of ticket 1035?",
+        "hit_ids": [
+          "ticket:1035",
+          "ticket:2127",
+          "ticket:1839",
+          "ticket:1408"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The title of ticket 1035 is \"VPN drops every hour\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2297.6
+      },
+      {
+        "id": "d28",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1500?",
+        "hit_ids": [
+          "ticket:1500",
+          "ticket:1801",
+          "ticket:1571",
+          "ticket:1865"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1500 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2225.4
+      },
+      {
+        "id": "d29",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2140's priority?",
+        "hit_ids": [
+          "ticket:2140",
+          "ticket:1460",
+          "ticket:1750",
+          "ticket:2100"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2140 is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2217.0
+      },
+      {
+        "id": "d30",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "Is ticket 1555 about MFA?",
+        "hit_ids": [
+          "ticket:1555",
+          "ticket:2139",
+          "ticket:1638",
+          "ticket:1252"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1555 is about MFA, as indicated in the source where it mentions \"MFA code not arriving\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2373.7
+      }
+    ],
+    "rerank": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1639"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To install the VPN client, you should follow the steps outlined in the VPN setup instructions. If you encounter any issues, you can contact IT operations for assistance [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 4954.5
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Before starting VPN setup, you should follow the steps in order and contact IT-OPS if you get stuck [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1490.2
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "ticket:1317"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you're having trouble with VPN, you should look at the troubleshooting steps provided in the VPN setup documentation. Specifically, you can refer to the \"Vpn Setup > Troubleshooting\" section for guidance on resolving issues [1]. Additionally, you may want to check the \"Vpn Setup > Before you start\" section to ensure you have completed all necessary steps before attempting to troubleshoot [2]. If you continue to experience issues, it is recommended to contact IT operations for assistance [1][2].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3757.5
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:password-reset#2",
+          "ticket:1841",
+          "ticket:1875"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To reset your password yourself, follow the steps outlined in the self-service reset instructions. If you encounter any issues, you should contact the service desk for assistance [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2652.7
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:expense-claims#3",
+          "ticket:1800",
+          "ticket:1226"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If the account is locked, you should follow the steps provided for password reset and contact the service desk if you are stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3287.6
+      },
+      {
+        "id": "d06",
+        "tags": [
+          "howto",
+          "finance"
+        ],
+        "query": "Which team can help if I get stuck with expense claims?",
+        "hit_ids": [
+          "kb:expense-claims#1",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you get stuck with expense claims, you can contact the finance team for assistance [1][2][3].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1349.4
+      },
+      {
+        "id": "d07",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "Where are the expense claim deadlines?",
+        "hit_ids": [
+          "kb:expense-claims#2",
+          "kb:expense-claims#3",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "generation: refused despite relevant evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1273.6
+      },
+      {
+        "id": "d08",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "What do I need to know about receipts for a claim?",
+        "hit_ids": [
+          "kb:expense-claims#3",
+          "kb:expense-claims#1",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To know about receipts for a claim, you should follow the steps outlined in the guidelines for expense claims and contact finance if you encounter any issues [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1968.6
+      },
+      {
+        "id": "d09",
+        "tags": [
+          "follow-up",
+          "finance"
+        ],
+        "query": "I'm still stuck, who should I contact?",
+        "hit_ids": [
+          "kb:expense-claims#3",
+          "kb:expense-claims#1",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 0.5,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you are still stuck, you should contact finance for assistance [1][2][3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2614.8
+      },
+      {
+        "id": "d10",
+        "tags": [
+          "paraphrase",
+          "identity"
+        ],
+        "query": "Where do I find the instructions for account access?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2160.0
+      },
+      {
+        "id": "d11",
+        "tags": [
+          "keyword",
+          "vpn"
+        ],
+        "query": "VPN setup: install the client",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To install the client for VPN setup, follow the steps in order and contact IT operations if you encounter any issues [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2465.3
+      },
+      {
+        "id": "d12",
+        "tags": [
+          "off-topic",
+          "refusal"
+        ],
+        "query": "What is the capital of Mars?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:expense-claims#1",
+          "kb:password-reset#2",
+          "kb:vpn-setup#1"
+        ],
+        "context_recall": null,
+        "context_precision": null,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2601.6
+      },
+      {
+        "id": "d13",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1601?",
+        "hit_ids": [
+          "ticket:1601",
+          "ticket:1031",
+          "ticket:1051",
+          "ticket:1532"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 1601 is high [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3465.8
+      },
+      {
+        "id": "d14",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category is ticket 1700 in?",
+        "hit_ids": [
+          "ticket:1700",
+          "ticket:1702",
+          "ticket:1550",
+          "ticket:1750"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The category for ticket 1700 is \"network\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2620.4
+      },
+      {
+        "id": "d15",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1801?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:1610",
+          "ticket:1605",
+          "ticket:1865"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1801 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3792.0
+      },
+      {
+        "id": "d16",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority is ticket 2150?",
+        "hit_ids": [
+          "ticket:2150",
+          "ticket:2148",
+          "ticket:2116",
+          "ticket:2109"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2150 is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2764.7
+      },
+      {
+        "id": "d17",
+        "tags": [
+          "ticket-lookup",
+          "title"
+        ],
+        "query": "What issue does ticket 1474 report?",
+        "hit_ids": [
+          "ticket:1474",
+          "ticket:1484",
+          "ticket:1439",
+          "ticket:1460"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1474 reports an issue related to laptop fan noise [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2426.7
+      },
+      {
+        "id": "d18",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category owns ticket 1913?",
+        "hit_ids": [
+          "ticket:1913",
+          "ticket:1817",
+          "ticket:1788",
+          "ticket:1858"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The category that owns ticket 1913 is \"identity\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 4284.6
+      },
+      {
+        "id": "d19",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "Is ticket 1415 about VPN drops?",
+        "hit_ids": [
+          "ticket:1415",
+          "ticket:1410",
+          "ticket:1464",
+          "ticket:1346"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1415 is about VPN drops, as indicated in the source stating \"VPN drops every hour\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3518.9
+      },
+      {
+        "id": "d20",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1408?",
+        "hit_ids": [
+          "ticket:1408",
+          "ticket:1407",
+          "ticket:1306",
+          "ticket:1349"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 1408 is medium [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2454.5
+      },
+      {
+        "id": "d21",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "What is ticket 1359 about?",
+        "hit_ids": [
+          "ticket:1359",
+          "ticket:1309",
+          "ticket:1599",
+          "ticket:2149"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1359 is about a \"Cannot reset password\" issue [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2479.0
+      },
+      {
+        "id": "d22",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "Is ticket 1034 closed or still open?",
+        "hit_ids": [
+          "ticket:1034",
+          "ticket:1374",
+          "ticket:1544",
+          "ticket:1078"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1034 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3023.2
+      },
+      {
+        "id": "d23",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2166's priority?",
+        "hit_ids": [
+          "ticket:2166",
+          "ticket:2163",
+          "ticket:1196",
+          "ticket:1056"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2166 is high [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3030.5
+      },
+      {
+        "id": "d24",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which team category does ticket 1330 belong to?",
+        "hit_ids": [
+          "ticket:1330",
+          "ticket:1329",
+          "ticket:1557",
+          "ticket:1251"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The team category for ticket 1330 is \"network\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2476.6
+      },
+      {
+        "id": "d25",
+        "tags": [
+          "ticket-lookup",
+          "printer"
+        ],
+        "query": "Find the network ticket about an offline printer.",
+        "hit_ids": [
+          "ticket:1467",
+          "ticket:1576",
+          "ticket:1379",
+          "ticket:1223"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": "retrieval: missing evidence",
+        "answer_found": true,
+        "answer": "There are several network tickets regarding offline printers:\n\n1. Ticket ID: 1467 - Status: closed, Priority: high [1].\n2. Ticket ID: 1576 - Status: open, Priority: high [2].\n3. Ticket ID: 1379 - Status: closed, Priority: low [3].\n4. Ticket ID: 1223 - Status: open, Priority: medium [4].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3446.1
+      },
+      {
+        "id": "d26",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority was assigned to ticket 1042?",
+        "hit_ids": [
+          "ticket:1042",
+          "ticket:1532",
+          "ticket:1065",
+          "ticket:1051"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority assigned to ticket 1042 is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2323.3
+      },
+      {
+        "id": "d27",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "What is the title of ticket 1035?",
+        "hit_ids": [
+          "ticket:1035",
+          "ticket:1065",
+          "ticket:1195",
+          "ticket:1051"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The title of ticket 1035 is \"VPN drops every hour\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 4437.9
+      },
+      {
+        "id": "d28",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1500?",
+        "hit_ids": [
+          "ticket:1500",
+          "ticket:1600",
+          "ticket:1610",
+          "ticket:2109"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1500 is closed [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2286.1
+      },
+      {
+        "id": "d29",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2140's priority?",
+        "hit_ids": [
+          "ticket:2140",
+          "ticket:2100",
+          "ticket:2070",
+          "ticket:1350"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2140 is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3358.6
+      },
+      {
+        "id": "d30",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "Is ticket 1555 about MFA?",
+        "hit_ids": [
+          "ticket:1555",
+          "ticket:1554",
+          "ticket:1536",
+          "ticket:2139"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1555 is about MFA, as indicated in the source where it states \"MFA code not arriving\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2443.1
+      }
+    ],
+    "v2": [
+      {
+        "id": "d01",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "Where do I install the VPN client?",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1639"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "You can install the VPN client by following the steps outlined in the \"Vpn Setup > Install the client\" section, which instructs you to follow the steps in order and contact IT operations if you encounter any issues [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1846.7
+      },
+      {
+        "id": "d02",
+        "tags": [
+          "howto",
+          "vpn"
+        ],
+        "query": "What should I do before starting VPN setup?",
+        "hit_ids": [
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Before starting VPN setup, you should follow the steps in order and contact IT-OPS if you get stuck [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1717.6
+      },
+      {
+        "id": "d03",
+        "tags": [
+          "paraphrase",
+          "vpn"
+        ],
+        "query": "I'm having trouble with VPN; where should I look?",
+        "hit_ids": [
+          "kb:vpn-setup#3",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#2",
+          "ticket:1317"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "You should look at the troubleshooting section for VPN setup, which provides steps to follow and suggests contacting IT operations if you are stuck [1]. Additionally, you can refer to the \"Before you start\" section for initial guidance [2], and the \"Install the client\" section for installation instructions [3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2858.0
+      },
+      {
+        "id": "d04",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "How can I reset my password myself?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:password-reset#2",
+          "ticket:1841",
+          "ticket:1875"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To reset your password yourself, follow the steps outlined in the self-service reset instructions. If you encounter any issues, you should contact the service desk for assistance [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1526.5
+      },
+      {
+        "id": "d05",
+        "tags": [
+          "howto",
+          "identity"
+        ],
+        "query": "What if the account is locked?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:expense-claims#1",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If the account is locked, you should follow the steps in order for password reset and contact the service desk if you are stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 4068.5
+      },
+      {
+        "id": "d06",
+        "tags": [
+          "howto",
+          "finance"
+        ],
+        "query": "Which team can help if I get stuck with expense claims?",
+        "hit_ids": [
+          "kb:expense-claims#1",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you get stuck with expense claims, you can contact the finance team for assistance [1][2][3].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1574.0
+      },
+      {
+        "id": "d07",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "Where are the expense claim deadlines?",
+        "hit_ids": [
+          "kb:expense-claims#2",
+          "kb:expense-claims#3",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "generation: refused despite relevant evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1573.9
+      },
+      {
+        "id": "d08",
+        "tags": [
+          "lookup",
+          "finance"
+        ],
+        "query": "What do I need to know about receipts for a claim?",
+        "hit_ids": [
+          "kb:expense-claims#3",
+          "kb:expense-claims#1",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To know about receipts for a claim, you should follow the steps outlined in the guidelines for expense claims and contact finance if you encounter any issues [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1297.0
+      },
+      {
+        "id": "d09",
+        "tags": [
+          "follow-up",
+          "finance"
+        ],
+        "query": "I'm still stuck, who should I contact?",
+        "hit_ids": [
+          "kb:expense-claims#1",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "If you are still stuck, you should contact finance for assistance [1][2][3].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3674.9
+      },
+      {
+        "id": "d10",
+        "tags": [
+          "paraphrase",
+          "identity"
+        ],
+        "query": "Where do I find the instructions for account access?",
+        "hit_ids": [
+          "kb:password-reset#2",
+          "kb:expense-claims#3",
+          "kb:expense-claims#2",
+          "kb:expense-claims#1"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": false,
+        "failure": "retrieval: missing evidence",
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1206.9
+      },
+      {
+        "id": "d11",
+        "tags": [
+          "keyword",
+          "vpn"
+        ],
+        "query": "VPN setup: install the client",
+        "hit_ids": [
+          "kb:vpn-setup#2",
+          "kb:vpn-setup#1",
+          "kb:vpn-setup#3",
+          "ticket:1621"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "To install the client for VPN setup, follow the steps in order and contact IT operations if you get stuck [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2919.1
+      },
+      {
+        "id": "d12",
+        "tags": [
+          "off-topic",
+          "refusal"
+        ],
+        "query": "What is the capital of Mars?",
+        "hit_ids": [
+          "kb:password-reset#1",
+          "kb:expense-claims#1",
+          "kb:password-reset#2",
+          "kb:vpn-setup#1"
+        ],
+        "context_recall": null,
+        "context_precision": null,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": false,
+        "answer": "I can't find this in the knowledge base.",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1661.7
+      },
+      {
+        "id": "d13",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1601?",
+        "hit_ids": [
+          "ticket:1601",
+          "ticket:1031",
+          "ticket:1051",
+          "ticket:1532"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 1601 is high [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2128.0
+      },
+      {
+        "id": "d14",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category is ticket 1700 in?",
+        "hit_ids": [
+          "ticket:1700",
+          "ticket:1702",
+          "ticket:1550",
+          "ticket:1750"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The category for ticket 1700 is \"network\" [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1653.8
+      },
+      {
+        "id": "d15",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1801?",
+        "hit_ids": [
+          "ticket:1801",
+          "ticket:1610",
+          "ticket:1605",
+          "ticket:1865"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1801 is closed [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1334.5
+      },
+      {
+        "id": "d16",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority is ticket 2150?",
+        "hit_ids": [
+          "ticket:2150",
+          "ticket:2148",
+          "ticket:2116",
+          "ticket:2109"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2150 is low [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1205.6
+      },
+      {
+        "id": "d17",
+        "tags": [
+          "ticket-lookup",
+          "title"
+        ],
+        "query": "What issue does ticket 1474 report?",
+        "hit_ids": [
+          "ticket:1474",
+          "ticket:1484",
+          "ticket:1439",
+          "ticket:1460"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1474 reports an issue related to laptop fan noise [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1254.9
+      },
+      {
+        "id": "d18",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which category owns ticket 1913?",
+        "hit_ids": [
+          "ticket:1913",
+          "ticket:1817",
+          "ticket:1788",
+          "ticket:1858"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The category that owns ticket 1913 is \"identity\" [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1294.9
+      },
+      {
+        "id": "d19",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "Is ticket 1415 about VPN drops?",
+        "hit_ids": [
+          "ticket:1415",
+          "ticket:1410",
+          "ticket:1464",
+          "ticket:1346"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1415 is about VPN drops, as indicated in the source stating \"VPN drops every hour\" [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1512.5
+      },
+      {
+        "id": "d20",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is the priority of ticket 1408?",
+        "hit_ids": [
+          "ticket:1408",
+          "ticket:1407",
+          "ticket:1306",
+          "ticket:1349"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 1408 is medium [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1113.4
+      },
+      {
+        "id": "d21",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "What is ticket 1359 about?",
+        "hit_ids": [
+          "ticket:1359",
+          "ticket:1309",
+          "ticket:1599",
+          "ticket:2149"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1359 is about the inability to reset a password [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2247.8
+      },
+      {
+        "id": "d22",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "Is ticket 1034 closed or still open?",
+        "hit_ids": [
+          "ticket:1034",
+          "ticket:1374",
+          "ticket:1544",
+          "ticket:1078"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 1034 is closed [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1438.3
+      },
+      {
+        "id": "d23",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2166's priority?",
+        "hit_ids": [
+          "ticket:2166",
+          "ticket:2163",
+          "ticket:1196",
+          "ticket:1056"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority of ticket 2166 is high [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2704.9
+      },
+      {
+        "id": "d24",
+        "tags": [
+          "ticket-lookup",
+          "category"
+        ],
+        "query": "Which team category does ticket 1330 belong to?",
+        "hit_ids": [
+          "ticket:1330",
+          "ticket:1329",
+          "ticket:1557",
+          "ticket:1251"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The team category for ticket 1330 is \"network\" [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1553.5
+      },
+      {
+        "id": "d25",
+        "tags": [
+          "ticket-lookup",
+          "printer"
+        ],
+        "query": "Find the network ticket about an offline printer.",
+        "hit_ids": [
+          "ticket:1467",
+          "ticket:1576",
+          "ticket:1379",
+          "ticket:1223"
+        ],
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": "retrieval: missing evidence",
+        "answer_found": true,
+        "answer": "There are several network tickets regarding offline printers:\n\n1. Ticket ID: 1467 - Status: closed, Priority: high, Tags: wifi, teams [1].\n2. Ticket ID: 1576 - Status: open, Priority: high, Tags: teams, wifi, refund [2].\n3. Ticket ID: 1379 - Status: closed, Priority: low, Tags: invoice, wifi [3].\n4. Ticket ID: 1223 - Status: open, Priority: medium, Tags: printer, wifi [4].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 3547.5
+      },
+      {
+        "id": "d26",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What priority was assigned to ticket 1042?",
+        "hit_ids": [
+          "ticket:1042",
+          "ticket:1532",
+          "ticket:1065",
+          "ticket:1051"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The priority assigned to ticket 1042 is low [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1432.1
+      },
+      {
+        "id": "d27",
+        "tags": [
+          "ticket-lookup",
+          "vpn"
+        ],
+        "query": "What is the title of ticket 1035?",
+        "hit_ids": [
+          "ticket:1035",
+          "ticket:1065",
+          "ticket:1195",
+          "ticket:1051"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The title of ticket 1035 is \"VPN drops every hour\" [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1891.6
+      },
+      {
+        "id": "d28",
+        "tags": [
+          "ticket-lookup",
+          "status"
+        ],
+        "query": "What is the status of ticket 1500?",
+        "hit_ids": [
+          "ticket:1500",
+          "ticket:1600",
+          "ticket:1610",
+          "ticket:2109"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "The status of ticket 1500 is closed [1].",
+        "cached_judgment": true,
+        "failed": false,
+        "error": null,
+        "latency_ms": 1433.2
+      },
+      {
+        "id": "d29",
+        "tags": [
+          "ticket-lookup",
+          "priority"
+        ],
+        "query": "What is ticket 2140's priority?",
+        "hit_ids": [
+          "ticket:2140",
+          "ticket:2100",
+          "ticket:2070",
+          "ticket:1350"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Ticket 2140's priority is low [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2155.6
+      },
+      {
+        "id": "d30",
+        "tags": [
+          "ticket-lookup",
+          "identity"
+        ],
+        "query": "Is ticket 1555 about MFA?",
+        "hit_ids": [
+          "ticket:1555",
+          "ticket:1554",
+          "ticket:1536",
+          "ticket:2139"
+        ],
+        "context_recall": 1.0,
+        "context_precision": 1.0,
+        "faithful": true,
+        "relevant": true,
+        "refusal_correct": true,
+        "failure": null,
+        "answer_found": true,
+        "answer": "Yes, ticket 1555 is about MFA, as indicated in the source stating \"MFA code not arriving\" [1].",
+        "cached_judgment": false,
+        "failed": false,
+        "error": null,
+        "latency_ms": 2793.1
+      }
+    ]
+  }
+}
