@@ -1,1 +1,0 @@
-"""Coordinated Atlas agent teams."""
