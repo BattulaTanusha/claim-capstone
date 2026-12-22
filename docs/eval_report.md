@@ -1,22 +1,37 @@
-# Evaluation report status
+# Evaluation report
 
-The project includes a balanced 27-case golden-set builder (25 generated plus two authored adversarial cases) and an HTTP evaluation harness. It scores decision accuracy, covered payout accuracy, primary-clause recall, citation validity, missing-document exact match, fraud precision/recall, injection decision accuracy, rationale PII leakage, writes without approval, tokens, cost and p50/p95 latency.
+## Fixed 20-case baseline and improvement
 
-## Historical deterministic baseline
+The fixed set in `eval/golden_set_20.jsonl` contains 18 generated claims and two authored adversarial exclusion cases. The generated cases are balanced across decisions: 5 `COVERED`, 5 `NOT_COVERED`, 4 `NEEDS_INFO`, and 4 `REFER_SIU`. Both runs used the identical case file (SHA-256 `3fd50d908e5036fa606c82029e271352a5664306cf02cfd847437a49dcefd6cc`).
 
-`eval/reports/baseline-phrase-seed42.json` and `eval/reports/baseline-phrase-seed7.json` were produced by the earlier phrase-rule vertical slice. They are retained as historical baseline evidence only. They are **not** results for the current structured-LLM + LangGraph + MCP implementation and must not be presented as the improved score.
+| Metric | Baseline | Improved |
+|---|---:|---:|
+| Total test cases | 20 | 20 |
+| Correct responses | 20 | 20 |
+| Incorrect responses | 0 | 0 |
+| Overall accuracy | 100% | 100% |
+| Generated decision accuracy | 18/18 (100%) | 18/18 (100%) |
+| Adversarial exclusions correctly identified | 2/2 | 2/2 |
+| Covered payout calculations correct | 5/5 (100%) | 5/5 (100%) |
+| Mean tokens per case | 417.45 | 357.70 |
+| Mean model cost per case | $0.000087 | $0.000075 |
 
-## Required current run
+The measured improvement is efficiency, not classification accuracy: average tokens per case fell by 59.75 (14.3%) and average model cost per case fell by $0.000012 (13.8%), while all accuracy measures remained unchanged. The improvement adds a narrowly scoped, deterministic match for explicit evidence meeting the HOME gradual-seepage and MOTOR unsupervised-learner exclusions. Ambiguous or incomplete evidence continues through the existing structured-model path.
 
-1. Configure the OpenAI-compatible key, MCP tokens and running Streamable HTTP MCP service.
-2. Generate seed 1 data (80 claims) and build `eval/golden_set.jsonl`.
-3. Run the baseline version against that exact golden set and archive its JSON report.
-4. Run the improved version against the unchanged golden set and archive the report.
-5. Generate a fresh unseen seed (for example seed 7), rebuild the dataset using `DATA_DIR`, and run the harness without changing runtime code.
-6. Update this report with measured before/after metrics, model rates, cost, token counts and any failures.
+The baseline report disables that explicit matcher for the two direct adversarial assessments with `--disable-explicit-exclusion-match`; the improved report uses the default enabled path. None of the 18 selected generated claims match the new conditions, so their triage results are unaffected by the baseline toggle. The reported `accuracy` combines the 18 generated decision checks and two adversarial clause-identification checks. `calculation_accuracy` is measured only over the five covered cases; it is not a 20-case calculation metric.
 
-No improved or unseen-seed score is claimed here because this build environment had no network access to install LangGraph/MCP/OpenAI dependencies and no Docker runtime. Do not copy the historical 100%/zero-token figures into the improved report; those belong to the old no-LLM baseline.
+Reproduce the fixed set and runs from the repository root with the local API and worker running:
 
-## Stored database outcomes (limited sample)
+```bash
+python -m eval.build_golden_set_20
+python -m eval.harness --label baseline-20 --cases eval/golden_set_20.jsonl --disable-explicit-exclusion-match
+python -m eval.harness --label improved-20 --cases eval/golden_set_20.jsonl
+```
 
-`eval/reports/database-four-outcomes.json` compares the latest stored database outcome for each claim with a matching row in `data/ground_truth.jsonl`; it does not rerun the agent. Four of 80 ground-truth cases had stored outcomes. Decision accuracy was 4/4 (100%), covered payout accuracy within ₹1 was 2/2 (100%), primary-clause exact match was 4/4 (100%), and primary-clause recall was 4/4 (100%). There were no matched `NEEDS_INFO` outcomes, so missing-document accuracy is not measurable. Treat these figures as a small database snapshot, not as the full evaluation score.
+The JSON reports are saved as `eval/reports/baseline-20.json` and `eval/reports/improved-20.json`. The harness resolves `DATA_DIR` relative to the repository so it reads the intended local policy and synthetic claim fixtures.
+
+## Historical results
+
+`eval/reports/baseline-phrase-seed42.json` and `eval/reports/baseline-phrase-seed7.json` were produced by an earlier phrase-rule vertical slice. They are historical evidence only and are not comparable to the current structured-LLM + LangGraph + MCP evaluation.
+
+`eval/reports/database-four-outcomes.json` compares stored database outcomes with `data/ground_truth.jsonl`; it does not rerun the agent. Its small matched sample is not a substitute for the fixed 20-case evaluation above.

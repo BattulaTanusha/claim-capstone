@@ -237,9 +237,90 @@ def test_chat_claim_information_returns_allowlisted_fields(setup_runtime):
     body = response.json()
     assert body["intent"] == "CLAIM_INFORMATION"
     assert body["claim"]["claim_id"] == claim["claim_id"]
+    assert claim["status"] in body["message"]
+    assert str(claim["claimed_amount"]) in body["message"]
     assert "claimant_statement" not in body["claim"]
     assert "customer_id" not in body["claim"]
     assert not any(write for _, _, write in calls)
+
+def test_chat_answers_insurance_product_wording(setup_runtime):
+    client, claim, _ = setup_runtime
+    response = client.post(
+        "/chat",
+        json={"message": "This claim is of which insurance?", "claim_id": claim["claim_id"]},
+    )
+    assert response.status_code == 200
+    assert f"is a {claim['product']} claim" in response.json()["message"]
+
+def test_chat_missing_documents_uses_claim_record(setup_runtime):
+    client, claim, _ = setup_runtime
+    from claimsense.agent.rules import REQUIRED
+    response = client.post(
+        "/chat",
+        json={"message": "What documents are missing for this claim?", "claim_id": claim["claim_id"]},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    required = REQUIRED[(claim["product"], claim["claim_type"])]
+    expected = sorted(set(required) - set(claim.get("documents_received", [])))
+    assert body["missing_documents"] == expected
+
+def test_chat_pending_claims_returns_live_open_claims(setup_runtime):
+    client, _, _ = setup_runtime
+    response = client.post("/chat", json={"message": "Show me all pending claims."})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["intent"] == "CLAIM_INFORMATION"
+    assert "claims" in body
+    assert "awaiting triage or handler action" in body["message"] or "No pending claims" in body["message"]
+    assert all("customer_id" not in item for item in body["claims"])
+
+def test_chat_rule_answer_does_not_start_or_refer_claim(setup_runtime):
+    client, _, calls = setup_runtime
+    response = client.post("/chat", json={"message": "Does late reporting automatically reject a claim?"})
+    assert response.status_code == 200
+    assert "does not automatically void cover" in response.json()["message"]
+    assert not any(write for _, _, write in calls)
+
+def test_chat_greeting_and_sensitive_data_fallback(setup_runtime):
+    client, claim, calls = setup_runtime
+    greeting = client.post("/chat", json={"message": "hello"})
+    assert greeting.status_code == 200
+    assert greeting.json()["message"] == "Hi! How can I help you today?"
+    sensitive = client.post(
+        "/chat",
+        json={"message": "What is the Aadhaar number for this claim?", "claim_id": claim["claim_id"]},
+    )
+    assert sensitive.status_code == 200
+    assert "confidential" in sensitive.json()["message"]
+    assert "number" not in sensitive.json()["message"]
+    assert not calls
+
+def test_chat_answers_claim_creation_and_policy_dates(setup_runtime, monkeypatch):
+    client, claim, _ = setup_runtime
+    import claimsense.main as main_module
+
+    original_get_claim = main_module.pg_get_claim
+
+    async def claim_with_created_at(claim_id):
+        stored = await original_get_claim(claim_id)
+        return {**stored, "created_at": "2026-03-17T09:30:00+00:00"}
+
+    monkeypatch.setattr(main_module, "pg_get_claim", claim_with_created_at)
+    created = client.post(
+        "/chat",
+        json={"message": "When was this claim created_at?", "claim_id": claim["claim_id"]},
+    )
+    assert created.status_code == 200
+    assert "2026-03-17T09:30:00+00:00" in created.json()["message"]
+
+    policy_dates = client.post(
+        "/chat",
+        json={"message": "What are the policy dates?", "claim_id": claim["claim_id"]},
+    )
+    assert policy_dates.status_code == 200
+    assert "inception" in policy_dates.json()["message"]
+    assert "expiry" in policy_dates.json()["message"]
 
 def test_chat_policy_question_returns_cited_answer_without_triage(setup_runtime, monkeypatch):
     client, claim, calls = setup_runtime
@@ -274,6 +355,7 @@ def test_chat_ambiguous_request_clarifies_without_tools(setup_runtime):
     response = client.post("/chat", json={"message":"Can you help me?"})
     assert response.status_code == 200
     assert response.json()["intent"] == "CLARIFICATION_REQUIRED"
+    assert response.json()["message"].startswith("I can answer questions about your claims.")
     assert not calls
 
 def test_chat_triage_requires_bound_confirmation_and_reuses_stream(setup_runtime, monkeypatch):

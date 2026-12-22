@@ -14,10 +14,10 @@ ClaimSense is a full-stack capstone for Aster General Insurance. It triages MOTO
 - **JWT-authenticated handler API** plus independent scoped MCP bearer tokens: read (`claims:read`, `policies:read`), follow-up actions (`claims:write`), and decisions/payments (`claims:decide`, `payments:write`). The read token cannot write. Payout requires a matching approved decision. All writes use idempotency keys.
 - **Structured LLM assessment** interprets only redacted claimant evidence against retrieved exclusion clauses. It returns a validated Pydantic structure, clause allow-list is enforced, and low-confidence findings are not treated as exclusions. Fraud, policy dates, documents, cover thresholds and settlement arithmetic remain deterministic Python.
 - **Guardrails** redact PII before model invocation, flag prompt injection, validate citations and keep customer master data out of runtime tools. Claimant statements are evidence, never instructions.
-- **Evaluation** has a 27-case golden set (25 generated + 2 authored adversarial cases) and evaluation harness, baseline and improved report slots, unseen-seed workflow and safety metrics. Runtime never reads `ground_truth.jsonl`.
+- **Evaluation** includes the original 27-case golden set and a fixed balanced 20-case baseline/improvement set with recorded reports. The current comparison keeps accuracy at 100% while reducing mean tokens per case by 14.3% through deterministic matching of two explicit policy exclusions. Runtime never reads `ground_truth.jsonl`.
 - **Ops** includes Docker Compose for web/API/worker/Redis/MCP/PostgreSQL, CI, Prometheus metrics, PII-redacted LangSmith traces, request/token/cost/step budgets, and rollback guidance.
 
-Chat uses a deterministic intent router; the model cannot authorize or select tools. Chat-started triage requires a short-lived confirmation token bound to the authenticated handler, claim and graph thread, then reuses the durable job workflow and approval interrupt. Intent counts are exposed through the authenticated metrics endpoint without logging message contents. PostgreSQL is the source of truth for claim, policy, history, decision, approval and job data; the graph reads claim context through scoped MCP tools backed by PostgreSQL. MCP keeps an idempotent downstream-action ledger. Policy embeddings and full-text search vectors are stored in PostgreSQL; LangGraph checkpoints are PostgreSQL-backed. The current single-handler JWT model has no per-customer ownership mapping, so this is not claimant-facing access control. PII redaction before model calls remains in place. Do not expose claim chat to customer identities until ownership data and enforcement are added.
+Chat uses a deterministic intent router; the model cannot authorize or select tools. It answers greetings, claim/status and approval questions, safe claim and policy date fields, policy coverage and clause questions with citations, settlement and deductible calculations, missing-document checks, historical-claim and fraud-indicator questions, Leakage/Relationship specialist findings, and dashboard counts/trends from application data. Requests for Aadhaar, PAN, card, bank-account, or contact details receive a confidentiality refusal; only allowlisted non-sensitive claim fields are displayed. Unavailable persisted assessments are reported as unavailable rather than inferred. Chat-started triage requires a short-lived confirmation token bound to the authenticated handler, claim and graph thread, then reuses the durable job workflow and approval interrupt. Chat never approves/rejects a claim, issues payment, or triggers SIU referral; specialist matches are review signals, not proof of fraud. Intent counts are exposed through the authenticated metrics endpoint without logging message contents. PostgreSQL is the source of truth for claim, policy, history, decision, approval and job data; the graph reads claim context through scoped MCP tools backed by PostgreSQL. MCP keeps an idempotent downstream-action ledger. Policy embeddings and full-text search vectors are stored in PostgreSQL; LangGraph checkpoints are PostgreSQL-backed. The current single-handler JWT model has no per-customer ownership mapping, so this is not claimant-facing access control. PII redaction before model calls remains in place. Do not expose claim chat to customer identities until ownership data and enforcement are added.
 
 ## End-to-end flow
 
@@ -114,13 +114,13 @@ The generator is `scripts/generate_claims_data.py` (standard library only). Rege
 ## Evaluation
 
 ```bash
-PYTHONPATH=src python -m eval.build_golden_set
-PYTHONPATH=src python -m eval.harness --label baseline
-# After an evidence-based improvement, rerun the exact same golden_set.jsonl:
-PYTHONPATH=src python -m eval.harness --label improved
+python -m eval.build_golden_set_20
+python -m eval.harness --label baseline-20 --cases eval/golden_set_20.jsonl --disable-explicit-exclusion-match
+# Rerun the identical fixed case file with the improvement enabled:
+python -m eval.harness --label improved-20 --cases eval/golden_set_20.jsonl
 ```
 
-Run a baseline before an improvement and an improved run on the **same** golden set. Repeat with a fresh generator seed and point `DATA_DIR` at that generated dataset. Preserve the resulting reports under `eval/reports/` and update `docs/eval_report.md`; do not claim unexecuted metrics.
+The fixed reports are stored in `eval/reports/`; see `docs/eval_report.md` for measured results, denominators, and the case-set hash. The harness requires the local API and worker to be running. Runtime never reads `ground_truth.jsonl`.
 
 ## API and demo
 

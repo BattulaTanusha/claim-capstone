@@ -129,6 +129,41 @@ CROSS JOIN LATERAL jsonb_array_elements_text(
 GROUP BY indicator.code
 """
 
+_PRODUCT_COUNT_QUERY = """
+SELECT product, count(*)::int AS total
+FROM claims
+WHERE created_at >= $1 AND created_at < $2
+GROUP BY product
+"""
+
+_WEEKLY_RECEIVED_QUERY = """
+SELECT count(*)::int
+FROM claims
+WHERE created_at >= $1 AND created_at < $2
+"""
+
+_CURRENT_APPROVAL_QUERY = """
+WITH latest_decision AS (
+    SELECT DISTINCT ON (claim_id) claim_id, thread_id
+    FROM claim_decisions
+    ORDER BY claim_id, updated_at DESC, created_at DESC
+)
+SELECT count(*) FILTER (WHERE a.approval_status = 'pending')::int AS pending_approval
+FROM latest_decision d
+LEFT JOIN claim_approvals a USING (thread_id)
+"""
+
+_SIU_DAILY_QUERY = """
+SELECT (completed_at AT TIME ZONE $3)::date AS day,
+       count(DISTINCT claim_id)::int AS total
+FROM triage_jobs
+WHERE completed_at >= $1 AND completed_at < $2
+  AND state IN ('COMPLETED', 'AWAITING_APPROVAL')
+  AND result->>'decision' = 'REFER_SIU'
+GROUP BY 1
+ORDER BY 1
+"""
+
 _LEAKAGE_QUERY = """
 WITH scoped_claims AS (
     SELECT claim_id
@@ -147,8 +182,16 @@ SELECT
     count(*) FILTER (WHERE result->>'status' = 'completed')::int AS completed_results,
     count(*) FILTER (WHERE result->>'status' = 'completed'
         AND result->>'variance_type' = 'potential_overpayment')::int AS potential_overpayment,
+    COALESCE(sum(abs((result->>'variance_amount')::numeric)) FILTER (
+        WHERE result->>'status' = 'completed'
+          AND result->>'variance_type' = 'potential_overpayment'
+    ), 0)::float8 AS potential_overpayment_amount,
     count(*) FILTER (WHERE result->>'status' = 'completed'
         AND result->>'variance_type' = 'potential_underpayment')::int AS potential_underpayment,
+    COALESCE(sum(abs((result->>'variance_amount')::numeric)) FILTER (
+        WHERE result->>'status' = 'completed'
+          AND result->>'variance_type' = 'potential_underpayment'
+    ), 0)::float8 AS potential_underpayment_amount,
     count(*) FILTER (WHERE result->>'status' = 'completed'
         AND result->>'variance_type' NOT IN (
             'none', 'potential_overpayment', 'potential_underpayment'
@@ -169,10 +212,14 @@ async def get_dashboard_data(days: int, timezone_name: str) -> dict:
     start_day = today - timedelta(days=days - 1)
     start_at = datetime.combine(start_day, time.min, business_timezone)
     end_at = datetime.combine(today + timedelta(days=1), time.min, business_timezone)
+    week_start = today - timedelta(days=today.weekday())
+    week_start_at = datetime.combine(week_start, time.min, business_timezone)
     pool = await get_pool()
 
     kpis = await pool.fetchrow(_KPI_QUERY, start_at, end_at)
     approval = await pool.fetchrow(_APPROVAL_QUERY, start_at, end_at)
+    current_approval = await pool.fetchrow(_CURRENT_APPROVAL_QUERY)
+    received_this_week = await pool.fetchval(_WEEKLY_RECEIVED_QUERY, week_start_at, end_at)
     settlements = await pool.fetch(_SETTLEMENT_QUERY, start_at, end_at)
     daily = await pool.fetch(
         _DAILY_QUERY,
@@ -183,9 +230,12 @@ async def get_dashboard_data(days: int, timezone_name: str) -> dict:
         timezone_name,
     )
     fraud_rows = await pool.fetch(_FRAUD_QUERY, start_at, end_at)
+    product_counts = await pool.fetch(_PRODUCT_COUNT_QUERY, start_at, end_at)
+    siu_daily = await pool.fetch(_SIU_DAILY_QUERY, start_at, end_at, timezone_name)
     leakage = await pool.fetchrow(_LEAKAGE_QUERY, start_at, end_at)
 
     fraud_counts = {str(row["code"]): int(row["total"]) for row in fraud_rows}
+    siu_by_day = {row["day"].isoformat(): int(row["total"]) for row in siu_daily}
     completed_leakage = int(leakage["completed_results"])
     return {
         "days": days,
@@ -202,9 +252,11 @@ async def get_dashboard_data(days: int, timezone_name: str) -> dict:
         "approval_status": {
             "approved": int(approval["approved"]),
             "pending_approval": int(approval["pending_approval"]),
+            "current_pending_approval": int(current_approval["pending_approval"]),
             "rejected": int(approval["rejected"]),
             "awaiting_information": int(approval["awaiting_information"]),
         },
+        "received_this_week": int(received_this_week),
         "settlement_by_product": [
             {
                 "product": row["product"],
@@ -213,11 +265,15 @@ async def get_dashboard_data(days: int, timezone_name: str) -> dict:
             }
             for row in settlements
         ],
+        "claim_count_by_product": {
+            str(row["product"]): int(row["total"]) for row in product_counts
+        },
         "daily_trend": [
             {
                 "date": row["day"].isoformat(),
                 "received": int(row["received"]),
                 "completed": int(row["completed"]),
+                "siu_referrals": siu_by_day.get(row["day"].isoformat(), 0),
             }
             for row in daily
         ],
@@ -239,7 +295,9 @@ async def get_dashboard_data(days: int, timezone_name: str) -> dict:
             "available": completed_leakage > 0,
             "completed_results": completed_leakage,
             "potential_overpayment": int(leakage["potential_overpayment"]),
+            "potential_overpayment_amount": float(leakage["potential_overpayment_amount"]),
             "potential_underpayment": int(leakage["potential_underpayment"]),
+            "potential_underpayment_amount": float(leakage["potential_underpayment_amount"]),
             "other": int(leakage["other"]),
             "confirmed": None,
             "confirmation_tracking_available": False,

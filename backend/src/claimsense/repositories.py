@@ -21,6 +21,7 @@ def _claim(row: asyncpg.Record) -> dict:
         "customer_id": row["customer_id"], "product": row["product"],
         "claim_type": row["claim_type"], "incident_date": _iso(row["incident_date"]),
         "reported_date": _iso(row["reported_date"]), "status": row["status"],
+        "created_at": _iso(row["created_at"]), "updated_at": _iso(row["updated_at"]),
         "claimed_amount": float(row["claimed_amount"]),
         "claimant_statement": decrypt_text(row["claimant_statement_ciphertext"], f"claim:{row['claim_id']}:statement"),
         "documents_received": list(row["documents_received"] or []),
@@ -204,4 +205,8 @@ async def get_claim_decisions(claim_id: str) -> list[dict]:
              "primary_clause": row["primary_clause"], "approved_by": row["reviewer_id"],
              "reviewer_note": decrypt_text(row["reviewer_note_ciphertext"], f"approval:{row['thread_id']}:note") if row["reviewer_note_ciphertext"] else None,
              "approval_status": row["approval_status"],
+             "processing_status": row["decision_status"],
+             "rationale": row["rationale"],
+             "missing_documents": list(row["missing_documents"] or []),
+             "payout_breakdown": json.loads(row["payout_breakdown"]) if isinstance(row["payout_breakdown"], str) else row["payout_breakdown"],
              "thread_id": row["thread_id"]} for row in rows]

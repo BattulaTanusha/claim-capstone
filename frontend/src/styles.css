@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: "Aptos", "Trebuchet MS", sans-serif;
+  font-family: "Segoe UI", "Aptos", "Trebuchet MS", sans-serif;
   color: #243248;
   background: #f2f5f9;
   font-synthesis: none;
