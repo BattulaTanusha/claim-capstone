@@ -31,6 +31,12 @@ from claimsense.jobs import (
     events_after, get_job, get_job_by_thread, job_metrics, queue_approval,
 )
 from claimsense.seed import apply_migrations
+from claimsense.dashboard import get_dashboard_data
+from claimsense.intelligence.jobs import (
+    get_intelligence_status,
+    latest_core_result,
+    queue_intelligence_tasks,
+)
 
 COUNTERS = {"triage_runs": 0, "writes": 0, "errors": 0, "tokens": 0, "cost_usd": 0.0, "guard_hits": 0, "steps_total": 0}
 CHAT_INTENTS: dict[str, int] = {}
@@ -179,6 +185,21 @@ async def metrics(_principal: Principal = Depends(require_handler)):
     p95 = ordered[min(len(ordered)-1, int(.95*(len(ordered)-1)))] if ordered else 0
     return {**COUNTERS, "chat_intents": dict(CHAT_INTENTS), "latency_ms_p50": __import__("statistics").median(ordered) if ordered else 0, "latency_ms_p95": p95, **await job_metrics(), "checkpoint_store": "postgresql"}
 
+
+@app.get("/dashboard/intelligence")
+async def intelligence_dashboard(
+    days: int = 7,
+    _principal: Principal = Depends(require_handler),
+):
+    if days not in {7, 15, 30}:
+        raise HTTPException(422, "Dashboard range must be 7, 15, or 30 days")
+    try:
+        return await get_dashboard_data(days, os.getenv("BUSINESS_TIMEZONE", "Asia/Kolkata"))
+    except Exception as exc:
+        logging.exception("Intelligence dashboard aggregation failed")
+        raise HTTPException(503, "Dashboard data is temporarily unavailable") from exc
+
+
 @app.get("/claims")
 async def list_claims(_principal: Principal = Depends(require_handler)):
     try:
@@ -198,6 +219,38 @@ async def get_claim(claim_id: str, _principal: Principal = Depends(require_handl
         raise HTTPException(404, "Claim could not be loaded") from exc
     except Exception as exc:
         raise HTTPException(503, "Claim could not be loaded") from exc
+
+
+@app.get("/claims/{claim_id}/intelligence")
+async def claim_intelligence_status(
+    claim_id: str,
+    _principal: Principal = Depends(require_handler),
+):
+    try:
+        return await get_intelligence_status(claim_id)
+    except KeyError as exc:
+        raise HTTPException(404, "Claim could not be loaded") from exc
+    except Exception as exc:
+        raise HTTPException(503, "Optional claim insights are temporarily unavailable") from exc
+
+
+@app.post("/claims/{claim_id}/intelligence", status_code=202)
+async def run_claim_intelligence(
+    claim_id: str,
+    _principal: Principal = Depends(require_handler),
+):
+    try:
+        core_result = await latest_core_result(claim_id)
+        if core_result is None:
+            raise HTTPException(409, "Complete the primary triage before requesting optional insights")
+        _, result = core_result
+        return await queue_intelligence_tasks(claim_id, result, str(uuid.uuid4()))
+    except HTTPException:
+        raise
+    except KeyError as exc:
+        raise HTTPException(404, "Claim could not be loaded") from exc
+    except Exception as exc:
+        raise HTTPException(503, "Optional claim insights could not be requested") from exc
 
 async def _stream_policy_answer(claim_id: str, payload: PolicyQuestionIn):
     try:
@@ -518,4 +571,3 @@ async def approve(thread_id: str, approval: ApprovalIn,
     except JobConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     return {"job_id":job["job_id"],"state":state}
-

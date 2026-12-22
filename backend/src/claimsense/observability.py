@@ -83,6 +83,34 @@ GRAPH_RUN_DURATION = Histogram(
     "Duration of a worker graph pass, including persistence.",
     registry=REGISTRY,
 )
+INTELLIGENCE_TASKS = Counter(
+    "claimsense_intelligence_tasks_total",
+    "Optional specialist task outcomes by agent and status.",
+    ("agent", "status"),
+    registry=REGISTRY,
+)
+INTELLIGENCE_TASK_DURATION = Histogram(
+    "claimsense_intelligence_task_duration_seconds",
+    "Duration of optional specialist task processing.",
+    ("agent",),
+    registry=REGISTRY,
+)
+LEAKAGE_VARIANCE_COUNT = Counter(
+    "claimsense_leakage_variance_count_total",
+    "Completed leakage checks grouped by variance classification.",
+    ("variance_type",),
+    registry=REGISTRY,
+)
+LEAKAGE_VARIANCE_ABS_INR = Histogram(
+    "claimsense_leakage_variance_abs_inr",
+    "Absolute amount of independently calculated payout variances in INR.",
+    registry=REGISTRY,
+)
+RELATIONSHIP_MATCHES_PER_CLAIM = Histogram(
+    "claimsense_relationship_matches_per_claim",
+    "Number of structured claim relationships returned per task.",
+    registry=REGISTRY,
+)
 
 
 def instrument_node(node_name: str, node: Callable[..., Any]) -> Callable[..., Any]:

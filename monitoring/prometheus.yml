@@ -5,3 +5,9 @@ scrape_configs:
   - job_name: claimsense-worker
     static_configs:
       - targets: ["worker:9000"]
+  - job_name: claimsense-leakage-worker
+    static_configs:
+      - targets: ["leakage-worker:9001"]
+  - job_name: claimsense-relationship-worker
+    static_configs:
+      - targets: ["relationship-worker:9002"]

@@ -48,6 +48,9 @@ services:
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
       LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-ClaimSense}
       LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+      ENABLE_LEAKAGE_AGENT: ${ENABLE_LEAKAGE_AGENT:-false}
+      ENABLE_RELATIONSHIP_AGENT: ${ENABLE_RELATIONSHIP_AGENT:-false}
+      BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE:-Asia/Kolkata}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       REDIS_URL: redis://redis:6379/0
@@ -79,7 +82,7 @@ services:
     command: ["python", "-m", "claimsense.worker"]
     environment:
       DATA_DIR: /app/data
-      DATABASE_URL: ${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      DATABASE_URL: ${INTELLIGENCE_DATABASE_URL:-${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}}
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in backend/.env and pass --env-file backend/.env}
       REDIS_URL: redis://redis:6379/0
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
@@ -96,6 +99,8 @@ services:
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
       LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-ClaimSense}
       LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+      ENABLE_LEAKAGE_AGENT: ${ENABLE_LEAKAGE_AGENT:-false}
+      ENABLE_RELATIONSHIP_AGENT: ${ENABLE_RELATIONSHIP_AGENT:-false}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       MAX_STEPS: ${MAX_STEPS:-12}
@@ -119,6 +124,42 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+  leakage-worker:
+    build: .
+    command: ["python", "-m", "claimsense.intelligence.worker", "leakage"]
+    environment:
+      DATABASE_URL: ${INTELLIGENCE_DATABASE_URL:-${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in backend/.env and pass --env-file backend/.env}
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_LEAKAGE_AGENT: ${ENABLE_LEAKAGE_AGENT:-false}
+      INTELLIGENCE_TASK_TIMEOUT_SECONDS: ${INTELLIGENCE_TASK_TIMEOUT_SECONDS:-8}
+      INTELLIGENCE_MAX_ATTEMPTS: ${INTELLIGENCE_MAX_ATTEMPTS:-2}
+      PROMETHEUS_PORT: "9001"
+    expose: ["9001"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+  relationship-worker:
+    build: .
+    command: ["python", "-m", "claimsense.intelligence.worker", "relationship"]
+    environment:
+      DATABASE_URL: ${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in backend/.env and pass --env-file backend/.env}
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_RELATIONSHIP_AGENT: ${ENABLE_RELATIONSHIP_AGENT:-false}
+      INTELLIGENCE_TASK_TIMEOUT_SECONDS: ${INTELLIGENCE_TASK_TIMEOUT_SECONDS:-8}
+      INTELLIGENCE_MAX_ATTEMPTS: ${INTELLIGENCE_MAX_ATTEMPTS:-2}
+      PROMETHEUS_PORT: "9002"
+    expose: ["9002"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
   prometheus:
     image: prom/prometheus:v3.5.0
     command:
@@ -130,6 +171,10 @@ services:
     ports: ["127.0.0.1:9090:9090"]
     depends_on:
       worker:
+        condition: service_started
+      leakage-worker:
+        condition: service_started
+      relationship-worker:
         condition: service_started
   claims-mcp:
     build: .

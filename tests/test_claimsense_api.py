@@ -131,6 +131,67 @@ def test_queue_and_claim_detail_use_postgres_repositories(setup_runtime):
     assert not any(name == "get_claim_tool" and not write for name, _, write in calls)
 
 
+def test_intelligence_dashboard_is_authenticated_and_uses_configured_range(setup_runtime, monkeypatch):
+    client, _, _ = setup_runtime
+    import claimsense.main as main_module
+    calls = []
+
+    async def fake_dashboard(days, timezone_name):
+        calls.append((days, timezone_name))
+        return {"days": days, "timezone": timezone_name}
+
+    monkeypatch.setattr(main_module, "get_dashboard_data", fake_dashboard)
+    monkeypatch.setenv("BUSINESS_TIMEZONE", "Asia/Kolkata")
+    response = client.get("/dashboard/intelligence?days=15")
+    assert response.status_code == 200
+    assert response.json() == {"days": 15, "timezone": "Asia/Kolkata"}
+    assert calls == [(15, "Asia/Kolkata")]
+    assert client.get("/dashboard/intelligence?days=10").status_code == 422
+    client.headers.pop("Authorization")
+    assert client.get("/dashboard/intelligence").status_code == 401
+
+
+def test_optional_intelligence_routes_are_authenticated_and_idempotent_ready(setup_runtime, monkeypatch):
+    client, claim, _ = setup_runtime
+    import claimsense.main as main_module
+
+    status = {
+        "claim_id": claim["claim_id"],
+        "enabled": {"leakage": True, "relationship": False},
+        "core_triage_available": True,
+        "agents": {},
+    }
+    queue_calls = []
+
+    async def get_status(claim_id):
+        assert claim_id == claim["claim_id"]
+        return status
+
+    async def latest_result(claim_id):
+        assert claim_id == claim["claim_id"]
+        return "triage-job", {"decision": "COVERED", "payout_amount": 12000}
+
+    async def queue_tasks(claim_id, result, correlation_id):
+        queue_calls.append((claim_id, result, correlation_id))
+        return status
+
+    monkeypatch.setattr(main_module, "get_intelligence_status", get_status)
+    monkeypatch.setattr(main_module, "latest_core_result", latest_result)
+    monkeypatch.setattr(main_module, "queue_intelligence_tasks", queue_tasks)
+
+    response = client.get(f"/claims/{claim['claim_id']}/intelligence")
+    assert response.status_code == 200
+    assert response.json()["enabled"]["leakage"] is True
+
+    response = client.post(f"/claims/{claim['claim_id']}/intelligence")
+    assert response.status_code == 202
+    assert len(queue_calls) == 1
+    assert queue_calls[0][1]["decision"] == "COVERED"
+
+    client.headers.pop("Authorization")
+    assert client.get(f"/claims/{claim['claim_id']}/intelligence").status_code == 401
+
+
 def test_graph_loads_claim_context_through_scoped_mcp_reads(monkeypatch):
     import claimsense.agent.graph as graph_module
     calls = []

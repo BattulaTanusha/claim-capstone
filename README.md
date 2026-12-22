@@ -4,8 +4,8 @@ ClaimSense is a full-stack capstone for Aster General Insurance. It triages MOTO
 
 ## Architecture delivered
 
-- **React 19 + TypeScript + Vite** claims queue, streamed policy Q&A with clause citations, claim information and saved-decision explanations, confirmed chat triage, triage progress, evidence, payout breakdown, approval/edit/reject, loading/error/stop/retry states.
-- **FastAPI + Pydantic v2** endpoints: `/health`, `/metrics`, `/claims`, `/claims/{id}`, `/claims/{id}/ask`, `/chat`, `/chat/confirm`, `POST /triage/jobs`, and job status/events/result/cancel and approval routes. Claim-scoped triage routes remain compatibility aliases.
+- **React 19 + TypeScript + Vite** claims queue, separate Intelligence Dashboard, streamed policy Q&A with clause citations, claim information and saved-decision explanations, confirmed chat triage, triage progress, evidence, payout breakdown, approval/edit/reject, loading/error/stop/retry states, and separate Claim Leakage Intelligence and Claim Relationship Discovery cards.
+- **FastAPI + Pydantic v2** endpoints: `/health`, `/metrics`, `/dashboard/intelligence`, `/claims`, `/claims/{id}`, `/claims/{id}/ask`, `/chat`, `/chat/confirm`, `POST /triage/jobs`, and job status/events/result/cancel and approval routes. Claim-scoped triage routes remain compatibility aliases.
 - **LangGraph** workflow: `load_claim → screen_input → fraud_check → retrieve_clauses → assess → validate_output → approval_gate → act`.
 - **PostgreSQL application database** stores normalized customers, policies, claims, received/requested documents, claim history, decisions, approvals, and audit events. Customer identifiers/contact fields and claimant narratives/details are AES-GCM encrypted at rest using `PII_ENCRYPTION_KEY`.
 - **PostgreSQL hybrid policy retrieval** stores clause text, embeddings and generated full-text search vectors in `policy_clause_embeddings`. Queries fuse pgvector and PostgreSQL full-text rankings; BM25 remains an outage/configuration fallback.
@@ -15,9 +15,71 @@ ClaimSense is a full-stack capstone for Aster General Insurance. It triages MOTO
 - **Structured LLM assessment** interprets only redacted claimant evidence against retrieved exclusion clauses. It returns a validated Pydantic structure, clause allow-list is enforced, and low-confidence findings are not treated as exclusions. Fraud, policy dates, documents, cover thresholds and settlement arithmetic remain deterministic Python.
 - **Guardrails** redact PII before model invocation, flag prompt injection, validate citations and keep customer master data out of runtime tools. Claimant statements are evidence, never instructions.
 - **Evaluation** has a 27-case golden set (25 generated + 2 authored adversarial cases) and evaluation harness, baseline and improved report slots, unseen-seed workflow and safety metrics. Runtime never reads `ground_truth.jsonl`.
-- **Ops** includes Docker Compose for web/API/worker/Redis/MCP/PostgreSQL, CI, health/metrics, request/token/cost/step budgets, and rollback guidance.
+- **Ops** includes Docker Compose for web/API/worker/Redis/MCP/PostgreSQL, CI, Prometheus metrics, PII-redacted LangSmith traces, request/token/cost/step budgets, and rollback guidance.
 
 Chat uses a deterministic intent router; the model cannot authorize or select tools. Chat-started triage requires a short-lived confirmation token bound to the authenticated handler, claim and graph thread, then reuses the durable job workflow and approval interrupt. Intent counts are exposed through the authenticated metrics endpoint without logging message contents. PostgreSQL is the source of truth for claim, policy, history, decision, approval and job data; the graph reads claim context through scoped MCP tools backed by PostgreSQL. MCP keeps an idempotent downstream-action ledger. Policy embeddings and full-text search vectors are stored in PostgreSQL; LangGraph checkpoints are PostgreSQL-backed. The current single-handler JWT model has no per-customer ownership mapping, so this is not claimant-facing access control. PII redaction before model calls remains in place. Do not expose claim chat to customer identities until ownership data and enforcement are added.
+
+## End-to-end flow
+
+```mermaid
+flowchart TD
+    HANDLER[Claims handler] --> WEB[React Claims Queue and triage UI]
+    WEB --> API[JWT-authenticated FastAPI]
+    API --> JOB[(PostgreSQL durable jobs and outbox)]
+    JOB --> STREAM[(Redis triage stream)]
+    STREAM --> WORKER[Core Python worker]
+    WORKER --> GRAPH[LangGraph triage]
+
+    subgraph CORE[Core claim assessment]
+        GRAPH --> LOAD[Load claim and policy through scoped MCP reads]
+        LOAD --> SCREEN[Screen input and redact PII]
+        SCREEN --> FRAUD[Deterministic fraud indicators]
+        FRAUD --> RETRIEVE[Hybrid PostgreSQL policy retrieval]
+        RETRIEVE --> ASSESS[Structured LLM assessment]
+        ASSESS --> VALIDATE[Validate citations, output, and safety guards]
+        VALIDATE --> GATE{Decision and approval gate}
+    end
+
+    ASSESS --> LLM[OpenAI-compatible HTTPX provider]
+    SCREEN --> TRACE[PII-filtered LangSmith traces]
+    ASSESS --> TRACE
+    GRAPH --> METRICS[Prometheus node and graph metrics]
+    WORKER --> METRICS
+
+    GATE -->|Covered or not covered| PAUSE[Persist recommendation and pause for handler approval]
+    PAUSE --> CHECKPOINT[(PostgreSQL graph checkpoint)]
+    PAUSE --> API
+    API --> WEB
+    WEB -->|Approve, reject, or edit with note| API
+    API --> RESUME[(PostgreSQL approval and resume outbox)]
+    RESUME --> STREAM
+    STREAM -->|Resume the same graph thread| WORKER
+    GATE -->|Request documents or refer to SIU| ACTION[Record allowed follow-up action]
+    ACTION --> MCP[Scoped Claims MCP tools and idempotent action ledger]
+    WORKER --> MCP
+    MCP --> DB[(PostgreSQL claims, decisions, approvals, and audit data)]
+
+    WORKER --> FANOUT[Queue enabled optional specialists]
+    FANOUT -->|Leakage task| LEAK_STREAM[(Redis leakage stream)]
+    LEAK_STREAM --> LEAK_WORKER[Leakage worker]
+    LEAK_WORKER --> VERIFY[Recalculate settlement and compare payouts]
+    VERIFY --> INTDB[(PostgreSQL specialist results)]
+    FANOUT -->|Relationship task| REL_STREAM[(Redis relationship stream)]
+    REL_STREAM --> REL_WORKER[Relationship worker]
+    REL_WORKER --> MATCH[Exact customer, policy, vehicle, and history matching]
+    MATCH --> INTDB
+    INTDB --> API
+    API -->|Specialist status and results| WEB
+    WEB --> LEAK_CARD[Claim Leakage Intelligence card]
+    WEB --> REL_CARD[Claim Relationship Discovery card]
+
+    WEB -->|Dashboard date range| DASH[GET /dashboard/intelligence]
+    DASH -->|Aggregate queries only| DB
+    DB --> DASH
+    DASH --> WEB
+```
+
+The specialist cards are independent read-only insights: they do not alter the core decision, handler approval, or MCP actions. The Intelligence Dashboard reads aggregate data; its charts can drill into the open, unapproved claims queue.
 
 ## Setup
 
@@ -63,6 +125,18 @@ Run a baseline before an improvement and an improved run on the **same** golden 
 ## API and demo
 
 The main journey is: open a claim → stream triage progress → inspect decision and cited clauses → inspect payout calculation / missing documents / fraud indicators → approve, edit with note, or reject → verify MCP outbox. Demonstrate one REFER_SIU case and one deliberately triggered injection or MCP-unavailable failure. Rejected or interrupted approvals must not write decision/payout records.
+
+## Optional claim intelligence
+
+The payout-verification and claim-relationship specialists run asynchronously in separate Redis Stream workers. Both feature flags default to `false`; enable either with `ENABLE_LEAKAGE_AGENT=true` and/or `ENABLE_RELATIONSHIP_AGENT=true` in `backend/.env`, then restart the stack. The API applies the additive `006_claim_intelligence.sql` migration at startup. After a primary triage result is recorded, the core worker automatically queues enabled checks; the live triage page displays Claim Leakage Intelligence and Claim Relationship Discovery as separate cards. Authenticated `GET /claims/{claim_id}/intelligence` returns status, and `POST` to the same path can queue enabled checks once a primary result exists. Specialists cannot change decisions, payouts, approvals, or MCP actions.
+
+Specialists only use structured fields and deterministic rules. They do not receive claimant statements, customer names, email, phone, PAN, Aadhaar, or LLM/MCP write credentials, and their result payloads contain only matched field names, explanations, payout comparisons, and related claim references. The workers decrypt claim details locally to project only settlement fields or vehicle registration for exact matching. For deployment, configure `INTELLIGENCE_DATABASE_URL` with the minimum required access: read claims, policies and claim history; update specialist jobs/outbox; and write specialist results. `WORKER_DATABASE_URL` is used as a fallback. Relationship matching currently scans MOTOR claim detail records, so assess database volume and query cost before production deployment.
+
+Prometheus keeps the core worker metrics and adds separate specialist targets. To start or update the services:
+
+```bash
+docker compose --env-file backend/.env up -d --build api worker leakage-worker relationship-worker prometheus
+```
 
 ## Submission documents
 

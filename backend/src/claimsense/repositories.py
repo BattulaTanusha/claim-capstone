@@ -51,10 +51,55 @@ async def get_customer(customer_id: str) -> dict:
 
 async def list_open_claims() -> list[dict]:
     pool = await get_pool()
-    rows = await pool.fetch("""SELECT c.*, ARRAY(SELECT d.document_type FROM claim_documents d
-        WHERE d.claim_id=c.claim_id AND d.document_status='received' ORDER BY d.document_type) AS documents_received
-        FROM claims c WHERE lower(c.status) IN ('open', 'submitted', 'under_review') ORDER BY c.claim_id""")
-    return [_claim(row) for row in rows]
+    rows = await pool.fetch("""SELECT c.*,
+        c.created_at AS received_at,
+        ARRAY(SELECT d.document_type FROM claim_documents d
+            WHERE d.claim_id=c.claim_id AND d.document_status='received' ORDER BY d.document_type) AS documents_received,
+        latest_decision.decision AS latest_decision,
+        COALESCE(a.approval_status, 'not_reviewed') AS approval_status,
+        latest_job.completed_at AS processed_at,
+        COALESCE(latest_job.result->'fraud_indicators', '[]'::jsonb) AS fraud_indicators,
+        latest_leakage.result->>'variance_type' AS leakage_type
+        FROM claims c
+        LEFT JOIN LATERAL (
+            SELECT d.decision, d.thread_id
+            FROM claim_decisions d
+            WHERE d.claim_id=c.claim_id
+            ORDER BY d.updated_at DESC, d.created_at DESC LIMIT 1
+        ) latest_decision ON TRUE
+        LEFT JOIN claim_approvals a ON a.thread_id=latest_decision.thread_id
+        LEFT JOIN LATERAL (
+            SELECT j.completed_at, j.result
+            FROM triage_jobs j
+            WHERE j.claim_id=c.claim_id AND j.result IS NOT NULL
+            ORDER BY j.updated_at DESC LIMIT 1
+        ) latest_job ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT r.result
+            FROM claim_intelligence_jobs j
+            JOIN claim_leakage_results r USING (task_id)
+            WHERE j.claim_id=c.claim_id AND j.agent_type='leakage'
+            ORDER BY j.requested_at DESC LIMIT 1
+        ) latest_leakage ON TRUE
+        WHERE lower(c.status) IN ('open', 'submitted', 'under_review')
+          AND COALESCE(a.approval_status, 'not_reviewed') <> 'approved'
+        ORDER BY c.claim_id""")
+    claims = []
+    for row in rows:
+        claim = _claim(row)
+        indicators = row["fraud_indicators"]
+        if isinstance(indicators, str):
+            indicators = json.loads(indicators)
+        claim.update({
+            "received_at": _iso(row["received_at"]),
+            "latest_decision": row["latest_decision"],
+            "approval_status": row["approval_status"],
+            "processed_at": _iso(row["processed_at"]),
+            "fraud_indicators": indicators if isinstance(indicators, list) else [],
+            "leakage_type": row["leakage_type"],
+        })
+        claims.append(claim)
+    return claims
 
 
 async def get_claim(claim_id: str) -> dict:

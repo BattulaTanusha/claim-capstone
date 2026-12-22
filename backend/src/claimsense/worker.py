@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import socket
 import time
@@ -16,6 +17,7 @@ from redis.exceptions import ResponseError
 
 from claimsense.agent.graph import build_graph
 from claimsense.database import close_pool, database_url
+from claimsense.intelligence.jobs import queue_intelligence_tasks
 from claimsense.jobs import (
     DEAD_LETTER_KEY,
     STREAM_KEY,
@@ -119,6 +121,18 @@ async def process_message(redis: Redis, job_id: str, semaphore: asyncio.Semaphor
                 else:
                     await finish_job(job_id, "COMPLETED", result, "Triage job completed")
                     flow_outcome = "completed"
+                try:
+                    await queue_intelligence_tasks(
+                        result["claim_id"],
+                        result,
+                        str(job["job_id"]),
+                    )
+                except Exception as error:
+                    # Specialists are optional; their scheduling must never fail core triage.
+                    logging.getLogger(__name__).warning(
+                        "Could not enqueue optional intelligence tasks (%s)",
+                        type(error).__name__,
+                    )
         except Exception as exc:
             await retry_or_dead_letter(job_id, WORKER_ID, type(exc).__name__, MAX_ATTEMPTS, redis)
         finally:
