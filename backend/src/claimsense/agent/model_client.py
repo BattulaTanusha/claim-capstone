@@ -3,17 +3,81 @@ from __future__ import annotations
 
 import json
 import os
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import httpx
+from langsmith import traceable
 from pydantic import BaseModel, ValidationError
+
+from claimsense.observability import langsmith_tracing_enabled
 
 Model = TypeVar("Model", bound=BaseModel)
 
 
+def _trace_llm_inputs(inputs: dict) -> dict:
+    messages = inputs.get("messages", [])
+    safe_messages = [
+        {"role": message.get("role", "unknown"), "content": "[REDACTED]"}
+        for message in messages
+        if isinstance(message, dict)
+    ]
+    return {
+        "model": os.getenv("LLM_MODEL", "gpt-4o-mini"),
+        "response_schema": getattr(inputs.get("response_model"), "__name__", "structured"),
+        "messages": safe_messages,
+        "message_count": len(safe_messages),
+        "input_characters": sum(len(str(message.get("content", ""))) for message in messages if isinstance(message, dict)),
+    }
+
+
+def _trace_llm_outputs(output: Any) -> dict:
+    parsed, usage = output
+    usage_metadata = {
+        key: usage[key]
+        for key in ("input_tokens", "output_tokens", "total_tokens")
+        if key in usage
+    }
+    if "cost_usd" in usage:
+        usage_metadata["total_cost"] = float(usage["cost_usd"])
+    outputs = {
+        "messages": [{"role": "assistant", "content": "[REDACTED]"}],
+        "response_schema": type(parsed).__name__,
+    }
+    if usage_metadata:
+        outputs["usage_metadata"] = usage_metadata
+    return outputs
+
+
+_MODEL_PROVIDER = "openai" if not os.getenv("LLM_BASE_URL") else "openai_compatible"
+
+
+@traceable(
+    name="structured_completion",
+    run_type="llm",
+    metadata={
+        "ls_provider": _MODEL_PROVIDER,
+        "ls_model_name": os.getenv("LLM_MODEL", "gpt-4o-mini"),
+    },
+    process_inputs=_trace_llm_inputs,
+    process_outputs=_trace_llm_outputs,
+)
+async def _traced_structured_completion(
+    response_model: type[Model], messages: list[dict[str, str]]
+) -> tuple[Model, dict[str, int | float]]:
+    return await _structured_completion_impl(response_model, messages)
+
+
 async def structured_completion(
     response_model: type[Model], messages: list[dict[str, str]]
-) -> tuple[Model, dict[str, int]]:
+) -> tuple[Model, dict[str, int | float]]:
+    if langsmith_tracing_enabled():
+        return await _traced_structured_completion(response_model, messages)
+    return await _structured_completion_impl(response_model, messages)
+
+
+async def _structured_completion_impl(
+    response_model: type[Model], messages: list[dict[str, str]]
+) -> tuple[Model, dict[str, int | float]]:
     api_key = os.getenv("OPENAI_API_KEY", "")
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY is required for model assessment")
@@ -58,8 +122,18 @@ async def structured_completion(
         parsed = response_model.model_validate(json.loads(content))
     except (KeyError, IndexError, TypeError, json.JSONDecodeError, ValidationError) as exc:
         raise RuntimeError("Model returned an invalid structured response") from exc
-    usage = payload.get("usage") or {}
-    return parsed, {
-        "input_tokens": int(usage.get("prompt_tokens", 0) or 0),
-        "output_tokens": int(usage.get("completion_tokens", 0) or 0),
-    }
+    provider_usage = payload.get("usage")
+    usage: dict[str, int | float] = {}
+    if isinstance(provider_usage, dict):
+        for provider_key, usage_key in (
+            ("prompt_tokens", "input_tokens"),
+            ("completion_tokens", "output_tokens"),
+            ("total_tokens", "total_tokens"),
+        ):
+            token_count = provider_usage.get(provider_key)
+            if isinstance(token_count, int) and not isinstance(token_count, bool) and token_count >= 0:
+                usage[usage_key] = token_count
+        reported_cost = provider_usage.get("cost_usd")
+        if isinstance(reported_cost, (int, float)) and not isinstance(reported_cost, bool):
+            usage["cost_usd"] = float(reported_cost)
+    return parsed, usage

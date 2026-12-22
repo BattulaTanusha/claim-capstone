@@ -16,3 +16,7 @@ The project includes a balanced 27-case golden-set builder (25 generated plus tw
 6. Update this report with measured before/after metrics, model rates, cost, token counts and any failures.
 
 No improved or unseen-seed score is claimed here because this build environment had no network access to install LangGraph/MCP/OpenAI dependencies and no Docker runtime. Do not copy the historical 100%/zero-token figures into the improved report; those belong to the old no-LLM baseline.
+
+## Stored database outcomes (limited sample)
+
+`eval/reports/database-four-outcomes.json` compares the latest stored database outcome for each claim with a matching row in `data/ground_truth.jsonl`; it does not rerun the agent. Four of 80 ground-truth cases had stored outcomes. Decision accuracy was 4/4 (100%), covered payout accuracy within ₹1 was 2/2 (100%), primary-clause exact match was 4/4 (100%), and primary-clause recall was 4/4 (100%). There were no matched `NEEDS_INFO` outcomes, so missing-document accuracy is not measurable. Treat these figures as a small database snapshot, not as the full evaluation score.

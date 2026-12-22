@@ -1,16 +1,22 @@
 """Durable ClaimSense LangGraph workflow with a human approval interrupt."""
 from __future__ import annotations
-import os, time
+
+import os
+import time
 from typing import Any, TypedDict
-from langgraph.graph import StateGraph, START, END
+
+from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
-from claimsense.data import DATA_DIR
-from claimsense.guards.screening import screen_claimant_text, contains_pii
-from claimsense.agent.rules import REQUIRED, COVER, fraud_indicators, calculate_payout
+
 from claimsense.agent.llm_assessment import assess_exclusion
+from claimsense.agent.rules import COVER, REQUIRED, calculate_payout, fraud_indicators
+from claimsense.data import DATA_DIR
+from claimsense.guards.screening import contains_pii, screen_claimant_text
+from claimsense.mcp_client import call_mcp
+from claimsense.observability import instrument_node
 from claimsense.retrieval.clauses import ClauseIndex
 from claimsense.retrieval.vector_store import search_policy_clauses
-from claimsense.mcp_client import call_mcp
+
 
 class ClaimState(TypedDict, total=False):
     claim_id: str; claim: dict; policy: dict; history: list[dict]
@@ -160,12 +166,21 @@ async def act(state: ClaimState) -> dict:
 
 def build_graph(checkpointer: Any):
     graph = StateGraph(ClaimState)
-    graph.add_node("load_claim", load_claim); graph.add_node("screen_input", screen); graph.add_node("fraud_check", fraud)
-    graph.add_node("retrieve_clauses", retrieve); graph.add_node("assess", assess); graph.add_node("validate_output", validate)
-    graph.add_node("approval_gate", approval_gate); graph.add_node("act", act); graph.add_node("halt", halt)
+    nodes = {
+        "load_claim": load_claim,
+        "screen_input": screen,
+        "fraud_check": fraud,
+        "retrieve_clauses": retrieve,
+        "assess": assess,
+        "validate_output": validate,
+        "approval_gate": approval_gate,
+        "act": act,
+        "halt": halt,
+    }
+    for name, node in nodes.items():
+        graph.add_node(name, instrument_node(name, node))
     graph.add_edge(START, "load_claim"); graph.add_edge("load_claim", "screen_input"); graph.add_edge("screen_input", "fraud_check")
     graph.add_edge("fraud_check", "retrieve_clauses"); graph.add_edge("retrieve_clauses", "assess"); graph.add_edge("assess", "validate_output")
     graph.add_conditional_edges("validate_output", route_after_validate, {"approval_gate":"approval_gate", "act":"act", "halt":"halt"})
     graph.add_edge("approval_gate", "act"); graph.add_edge("act", END); graph.add_edge("halt", END)
     return graph.compile(checkpointer=checkpointer)
-

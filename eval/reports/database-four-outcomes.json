@@ -1,0 +1,30 @@
+{
+  "label": "database-four-outcomes",
+  "evaluation_type": "stored_database_comparison",
+  "ground_truth_file": "data/ground_truth.jsonl",
+  "ground_truth_cases": 80,
+  "database_latest_outcomes": 4,
+  "matched_cases": 4,
+  "matched_ground_truth_decision_counts": {
+    "COVERED": 2,
+    "NOT_COVERED": 0,
+    "NEEDS_INFO": 0,
+    "REFER_SIU": 2
+  },
+  "decision_accuracy": 1.0,
+  "decision_accuracy_correct": 4,
+  "decision_accuracy_total": 4,
+  "covered_payout_accuracy": 1.0,
+  "covered_payout_accuracy_tolerance_inr": 1,
+  "covered_payout_accuracy_correct": 2,
+  "covered_payout_accuracy_total": 2,
+  "primary_clause_exact_match": 1.0,
+  "primary_clause_exact_match_correct": 4,
+  "primary_clause_exact_match_total": 4,
+  "primary_clause_recall": 1.0,
+  "primary_clause_recall_correct": 4,
+  "primary_clause_recall_total": 4,
+  "missing_documents_exact_match": null,
+  "missing_documents_exact_match_cases": 0,
+  "note": "This compares the latest stored database outcome per matching claim with ground truth; it does not rerun the agent. Scores cover only 4 of 80 ground-truth cases and are not representative of the full evaluation set."
+}

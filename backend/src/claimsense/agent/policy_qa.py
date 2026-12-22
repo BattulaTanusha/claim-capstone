@@ -46,5 +46,5 @@ async def answer_policy_question(
     return {
         "answer": parsed.answer,
         "citations": parsed.citations,
-        "tokens": usage["input_tokens"] + usage["output_tokens"],
+        "tokens": usage.get("input_tokens", 0) + usage.get("output_tokens", 0),
     }

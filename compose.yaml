@@ -44,6 +44,10 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       MCP_URL: http://claims-mcp:8001/mcp
       MCP_READ_TOKEN: ${MCP_READ_TOKEN:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-ClaimSense}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       REDIS_URL: redis://redis:6379/0
@@ -88,6 +92,10 @@ services:
       MCP_READ_TOKEN: ${MCP_READ_TOKEN:-}
       MCP_DECIDE_TOKEN: ${MCP_DECIDE_TOKEN:-}
       MCP_ACTION_TOKEN: ${MCP_ACTION_TOKEN:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-ClaimSense}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       MAX_STEPS: ${MAX_STEPS:-12}
@@ -102,6 +110,7 @@ services:
       WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-60}
     volumes:
       - ./data:/app/data
+    expose: ["9000"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -110,6 +119,18 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - claimsense-prometheus:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on:
+      worker:
+        condition: service_started
   claims-mcp:
     build: .
     command: ["python", "-m", "mcp_server.server"]
@@ -137,3 +158,4 @@ services:
 volumes:
   claimsense-postgres:
   claimsense-redis:
+  claimsense-prometheus:

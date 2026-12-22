@@ -1,7 +1,14 @@
 """Typed client for the claims-mcp Streamable HTTP server."""
 from __future__ import annotations
-import json, os
+
+import json
+import os
 from typing import Any
+
+from langsmith import traceable
+
+from claimsense.observability import langsmith_tracing_enabled
+
 
 class MCPUnavailable(RuntimeError):
     pass
@@ -15,7 +22,24 @@ def _unwrap_structured_content(structured: Any) -> Any:
         return structured["result"]
     return structured
 
-async def call_mcp(tool_name: str, arguments: dict[str, Any], *, write: bool = False) -> Any:
+def _trace_tool_inputs(inputs: dict) -> dict:
+    arguments = inputs.get("arguments", {})
+    return {
+        "tool_name": inputs.get("tool_name", "unknown"),
+        "write": bool(inputs.get("write", False)),
+        "argument_names": sorted(arguments) if isinstance(arguments, dict) else [],
+    }
+
+
+def _trace_tool_outputs(output: Any) -> dict:
+    if isinstance(output, dict):
+        return {"result_type": "object", "result_field_count": len(output)}
+    if isinstance(output, list):
+        return {"result_type": "list", "result_item_count": len(output)}
+    return {"result_type": type(output).__name__}
+
+
+async def _call_mcp(tool_name: str, arguments: dict[str, Any], *, write: bool = False) -> Any:
     url = os.getenv("MCP_URL", "http://localhost:8001/mcp")
     allowed = ACTION_TOOLS | DECISION_TOOLS if write else READ_TOOLS
     if tool_name not in allowed:
@@ -48,3 +72,21 @@ async def call_mcp(tool_name: str, arguments: dict[str, Any], *, write: bool = F
         raise
     except Exception as exc:
         raise MCPUnavailable(f"MCP request failed for {tool_name}: {type(exc).__name__}") from exc
+
+
+@traceable(
+    name="mcp_tool_call",
+    run_type="tool",
+    process_inputs=_trace_tool_inputs,
+    process_outputs=_trace_tool_outputs,
+)
+async def _traced_call_mcp(
+    tool_name: str, arguments: dict[str, Any], *, write: bool = False
+) -> Any:
+    return await _call_mcp(tool_name, arguments, write=write)
+
+
+async def call_mcp(tool_name: str, arguments: dict[str, Any], *, write: bool = False) -> Any:
+    if langsmith_tracing_enabled():
+        return await _traced_call_mcp(tool_name, arguments, write=write)
+    return await _call_mcp(tool_name, arguments, write=write)

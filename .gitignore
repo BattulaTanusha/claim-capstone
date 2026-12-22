@@ -23,3 +23,4 @@ data/outbox/
 data/agent_checkpoints.sqlite3*
 data/*.sqlite*
 eval/reports/*.json
+!eval/reports/database-four-outcomes.json
