@@ -21,10 +21,9 @@ Chat uses a deterministic intent router; the model cannot authorize or select to
 
 ## Setup
 
-Python 3.13+ and Node 22 are used by the supplied CI. Configure secrets in an untracked `.env` file; never commit real tokens or API keys. Set a strong `AUTH_PASSWORD` for local development and a unique `AUTH_JWT_SECRET` (at least 32 characters).
+Python 3.13+ and Node 22 are used by the supplied CI. Configure secrets in the untracked `backend/.env` file; never commit real tokens or API keys. If it already exists, merge missing settings from `backend/.env.example` without replacing its secrets. Set a strong `AUTH_PASSWORD` for local development and a unique `AUTH_JWT_SECRET` (at least 32 characters).
 
 ```bash
-cp .env.example .env
 # Set PostgreSQL, PII, embedding, auth, and three different high-entropy MCP token values.
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
@@ -34,17 +33,17 @@ python scripts/generate_claims_data.py --seed 1 --claims 80 --out data
 uv run python scripts/setup_postgres.py
 ```
 
-The setup command securely prompts for the `postgres` password, verifies PostgreSQL 18, creates `claimsense` if needed, applies versioned schema including pgvector, imports generated application JSON, and embeds policy clauses. It reads no `ground_truth.jsonl`. Set `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, and `EMBEDDING_API_KEY` (or `OPENAI_API_KEY`) in `backend/.env`. Rerun vector ingestion after changing policy wording with `uv run python -m claimsense.ingest_policy_vectors`. For Docker Compose, configure its root `.env` and use the included `pgvector/pgvector:pg18` service.
+The setup command securely prompts for the `postgres` password, verifies PostgreSQL 18, creates `claimsense` if needed, applies versioned schema including pgvector, imports generated application JSON, and embeds policy clauses. It reads no `ground_truth.jsonl`. Set `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, and `EMBEDDING_API_KEY` (or `OPENAI_API_KEY`) in `backend/.env`. Rerun vector ingestion after changing policy wording with `uv run python -m claimsense.ingest_policy_vectors`. Docker Compose uses this same file through `--env-file` and the included `pgvector/pgvector:pg18` service.
 
 ```bash
-docker compose up --build
+docker compose --env-file backend/.env up --build
 ```
 
-Open `http://localhost:8080`; API is on `http://localhost:8000`. PostgreSQL is published only on `127.0.0.1:5433`, isolated from other local PostgreSQL services. With the MCP URL/read token set in `.env`, run `python scripts/validate_mcp_transport.py` to verify Streamable HTTP tool registration and read-token write refusal. For database setup and DBeaver checks, see [docs/postgresql.md](docs/postgresql.md).
+Open `http://localhost:8080`; API is on `http://localhost:8000`. PostgreSQL is published only on `127.0.0.1:5433`, isolated from other local PostgreSQL services. With the MCP URL/read token set in `backend/.env`, run `python scripts/validate_mcp_transport.py` to verify Streamable HTTP tool registration and read-token write refusal. For database setup and DBeaver checks, see [docs/postgresql.md](docs/postgresql.md).
 
 ## Required environment
 
-See `.env.example`. `DATABASE_URL` selects PostgreSQL; `PII_ENCRYPTION_KEY` must remain stable and backed up because it is required to decrypt stored PII. Embedding settings configure the OpenAI-compatible `/embeddings` endpoint; the API uses `EMBEDDING_API_KEY` or `OPENAI_API_KEY`. `RETRIEVAL_STRATEGY=pgvector` selects hybrid PostgreSQL search; `bm25` forces the local fallback. `MCP_READ_TOKEN`, `MCP_ACTION_TOKEN`, and `MCP_DECIDE_TOKEN` must be different high-entropy values. Compose accepts optional `API_DATABASE_URL`, `WORKER_DATABASE_URL`, and `MCP_DATABASE_URL` overrides; use separate database roles in deployment and a read-only role for MCP. `MAX_STEPS`, `MAX_TOKENS_PER_CLAIM`, `MAX_COST_USD_PER_CLAIM`, `MAX_REQUEST_BODY_BYTES`, `LLM_INPUT_USD_PER_1M`, `LLM_OUTPUT_USD_PER_1M`, and `EXCLUSION_CONFIDENCE_THRESHOLD` bound execution and model judgement. If the LLM key, PostgreSQL, Redis, or MCP credentials are absent, health reports degraded and claim assessment cannot complete.
+See `backend/.env.example`. `DATABASE_URL` selects PostgreSQL for host-run commands; Compose builds container database URLs using `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. `PII_ENCRYPTION_KEY` must remain stable and backed up because it is required to decrypt stored PII. Embedding settings configure the OpenAI-compatible `/embeddings` endpoint; the API uses `EMBEDDING_API_KEY` or `OPENAI_API_KEY`. `RETRIEVAL_STRATEGY=pgvector` selects hybrid PostgreSQL search; `bm25` forces the local fallback. `MCP_READ_TOKEN`, `MCP_ACTION_TOKEN`, and `MCP_DECIDE_TOKEN` must be different high-entropy values. Compose accepts optional `API_DATABASE_URL`, `WORKER_DATABASE_URL`, and `MCP_DATABASE_URL` overrides; use separate database roles in deployment and a read-only role for MCP. `MAX_STEPS`, `MAX_TOKENS_PER_CLAIM`, `MAX_COST_USD_PER_CLAIM`, `MAX_REQUEST_BODY_BYTES`, `LLM_INPUT_USD_PER_1M`, `LLM_OUTPUT_USD_PER_1M`, and `EXCLUSION_CONFIDENCE_THRESHOLD` bound execution and model judgement. If the LLM key, PostgreSQL, Redis, or MCP credentials are absent, health reports degraded and claim assessment cannot complete.
 
 ## Dataset and trust boundaries
 
@@ -83,7 +82,7 @@ This repository includes the executable implementation and automated checks, but
 
 The API now requires a signed JWT for `/claims`, `/metrics`, triage and approval endpoints. `GET /health` and `POST /auth/login` remain public. The browser keeps the access token in memory and sends it as `Authorization: Bearer <token>`; signing out clears it. The reviewer identity used for an approval is taken from the validated JWT subject, not from the browser's reviewer field.
 
-Create a local `.env` from `.env.example`, then set `AUTH_USERNAME` and `AUTH_PASSWORD` to the handler credentials you will enter in the UI. Set `AUTH_JWT_SECRET` to a unique random value of at least 32 characters. Generate each service secret independently with `python -c "import secrets; print(secrets.token_urlsafe(48))"` (run it four times: one JWT secret and three distinct MCP tokens). Do not commit `.env` or production secrets. Start the stack with `docker compose up --build` and sign in using that configured account. `AUTH_PASSWORD` is plaintext configuration for this local capstone setup; do not use this arrangement for production.
+Ensure `backend/.env` contains `AUTH_USERNAME` and `AUTH_PASSWORD` for the handler credentials you will enter in the UI. Set `AUTH_JWT_SECRET` to a unique random value of at least 32 characters. Generate each service secret independently with `python -c "import secrets; print(secrets.token_urlsafe(48))"` (run it four times: one JWT secret and three distinct MCP tokens). Do not commit `.env` or production secrets. Start the stack with `docker compose --env-file backend/.env up --build` and sign in using that configured account. `AUTH_PASSWORD` is plaintext configuration for this local capstone setup; do not use this arrangement for production.
 
 JWTs use HS256, issuer/audience validation, `iat`/`nbf`/`exp`, and a configurable short lifetime (`AUTH_TOKEN_TTL_MINUTES`, capped at eight hours). This capstone deployment uses one environment-configured handler account; it is not a production identity provider, MFA, account lifecycle or refresh-token service.
 

@@ -1,10 +1,11 @@
+# Compose substitutions come from backend/.env via --env-file.
 services:
   postgres:
     image: pgvector/pgvector:pg18
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-claimsense}
       POSTGRES_USER: ${POSTGRES_USER:-claimsense}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}
     volumes:
       - claimsense-postgres:/var/lib/postgresql
     ports: ["127.0.0.1:5433:5432"]
@@ -28,8 +29,8 @@ services:
     build: .
     environment:
       DATA_DIR: /app/data
-      DATABASE_URL: ${API_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@postgres:5432/${POSTGRES_DB:-claimsense}}
-      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in the root .env file}
+      DATABASE_URL: ${API_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in backend/.env and pass --env-file backend/.env}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1536}
@@ -74,8 +75,8 @@ services:
     command: ["python", "-m", "claimsense.worker"]
     environment:
       DATA_DIR: /app/data
-      DATABASE_URL: ${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@postgres:5432/${POSTGRES_DB:-claimsense}}
-      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in the root .env file}
+      DATABASE_URL: ${WORKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in backend/.env and pass --env-file backend/.env}
       REDIS_URL: redis://redis:6379/0
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
@@ -114,8 +115,8 @@ services:
     command: ["python", "-m", "mcp_server.server"]
     environment:
       DATA_DIR: /app/data
-      DATABASE_URL: ${MCP_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@postgres:5432/${POSTGRES_DB:-claimsense}}
-      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in the root .env file}
+      DATABASE_URL: ${MCP_DATABASE_URL:-postgresql://${POSTGRES_USER:-claimsense}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env and pass --env-file backend/.env}@postgres:5432/${POSTGRES_DB:-claimsense}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in backend/.env and pass --env-file backend/.env}
       MCP_READ_TOKEN: ${MCP_READ_TOKEN:-}
       MCP_DECIDE_TOKEN: ${MCP_DECIDE_TOKEN:-}
       MCP_ACTION_TOKEN: ${MCP_ACTION_TOKEN:-}
